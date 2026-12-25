@@ -24,7 +24,7 @@ const BOOK = [
   "Vậy hãy chép lấy những sự ngươi đã thấy, những việc nay hiện có và những việc sau sẽ đến,",
   "tức là sự mầu-nhiệm của bảy ngôi sao mà ngươi thấy trong tay hữu ta, và của bảy chân-đèn vàng. Bảy ngôi sao là các thiên-sứ của bảy Hội-thánh, còn bảy chân-đèn là bảy Hội-thánh vậy."
  ]},
-{t:"Thơ cho Hội-thánh Ê-phê-sô, Si-miệc-nơ, Bẹt-găm và Thi-a-ti-rơ",
+{t:"Thư gửi đến các sứ giả của 7 hội thánh",
  h:[[1, "Thơ gởi cho Hội-thánh Ê-phê-sô"], [8, "Thơ cho Hội-thánh Si-miệc-nơ"], [12, "Thơ cho Hội-thánh Bẹt-găm"], [18, "Thơ cho Hội-thánh Thi-a-ti-rơ"]],
  v:[
   "Hãy viết cho thiên-sứ của Hội-thánh Ê-phê-sô rằng: Nầy là lời phán của Đấng cầm bảy ngôi sao trong tay hữu và đi chính giữa bảy chân-đèn vàng:",
@@ -57,7 +57,7 @@ const BOOK = [
   "Ta sẽ cho kẻ ấy ngôi sao mai.",
   "Ai có tai, hãy nghe lời Đức Thánh-Linh phán cùng các Hội-thánh!"
  ]},
-{t:"Thơ cho Hội-thánh Sạt-đe, Phi-la-đen-phi và Lao-đi-xê",
+{t:"Thư gửi đến các sứ giả của 7 hội thánh",
  h:[[1, "Thơ cho Hội-thánh Sạt-đe"], [7, "Thơ cho Hội-thánh Phi-la-đen-phi"], [14, "Thơ cho Hội-thánh Lao-đi-xê"]],
  v:[
   "Ngươi cũng hãy viết cho thiên-sứ của Hội-thánh Sạt-đe rằng: Nầy là lời phán của Đấng có bảy vị thần Đức Chúa Trời và bảy ngôi sao: Ta biết công-việc ngươi; ngươi có tiếng là sống, nhưng mà là chết.",
@@ -83,7 +83,7 @@ const BOOK = [
   "Kẻ nào thắng, ta sẽ cho ngồi với ta trên ngôi ta, như chính ta đã thắng và ngồi với Cha ta trên ngôi Ngài.",
   "Ai có tai, hãy nghe lời Đức Thánh-Linh phán cùng các Hội-thánh!"
  ]},
-{t:"Ngôi của Đức Chúa Trời, hai mươi bốn trưởng-lão và bốn con sinh-vật",
+{t:"Ngôi của Đức Chúa Trời và cấu trúc thế giới thần linh",
  h:[[1, "Ngôi của Đức Chúa Trời, hai mươi bốn trưởng-lão và bốn con sinh-vật"]],
  v:[
   "Kế đó, tôi nhìn xem, này, một cái cửa mở ra trên trời; và tiếng thứ nhất mà tôi đã nghe nói với tôi, vang rầm như tiếng loa, phán cùng tôi rằng: Hãy lên đây, ta sẽ cho ngươi thấy điều sau này phải xảy đến.",
@@ -98,7 +98,7 @@ const BOOK = [
   "thì hai mươi bốn trưởng-lão sấp mình xuống trước mặt Đấng ngự trên ngôi, và thờ-lạy Đấng hằng sống đời đời; rồi quăng mão triều-thiên mình trước ngôi mà rằng:",
   "Lạy Đức Chúa Trời là Chúa chúng tôi, Chúa đáng được vinh-hiển, tôn-quí và quyền-lực; vì Chúa đã dựng nên muôn vật, và ấy là vì ý-muốn Chúa mà muôn-vật mới có và đã được dựng nên."
  ]},
-{t:"Quyển sách đóng bảy ấn. – Chỉ Chiên Con đáng mở sách ấy",
+{t:"Sách đóng bởi 7 ấn",
  h:[[1, "Quyển sách đóng bảy ấn. – Chỉ Chiên Con đáng mở sách ấy"]],
  v:[
   "Rồi tôi thấy trong tay hữu Đấng ngồi trên ngôi một quyển sách viết cả trong lẫn ngoài, có đóng bảy cái ấn.",
@@ -116,7 +116,7 @@ const BOOK = [
   "Tôi lại nghe mọi vật dựng nên trên trời, dưới đất, bên dưới đất, trên biển, cùng mọi vật ở đó đều nói rằng: Chúc cho Đấng ngồi trên ngôi cùng Chiên Con được ngợi-khen, tôn-quí, vinh-hiển và quyền-phép cho đến đời đời!",
   "Rồi bốn con sinh-vật đều nói: A-men. Và các trưởng-lão sấp mình xuống mà thờ-lạy."
  ]},
-{t:"Chiên Con tháo sáu cái ấn đầu nhứt",
+{t:"Sự phán xét mặt trời, mặt trăng và các ngôi sao của trời trước bỏ đạo",
  h:[[1, "Chiên Con tháo sáu cái ấn đầu nhứt"]],
  v:[
   "Tôi nhìn xem, khi Chiên Con mở ấn thứ nhứt trong bảy ấn, thì tôi thấy một con trong bốn con sinh-vật nói tiếng như sấm rằng: Hãy đến!",
@@ -137,7 +137,7 @@ const BOOK = [
   "chúng nói với núi và đá lớn rằng: Hãy rơi xuống chận trên chúng ta, đặng tránh khỏi mặt của Đấng ngự trên ngôi, và khỏi cơn giận của Chiên Con!",
   "Vì ngày thạnh-nộ lớn của Ngài đã đến, còn ai đứng nổi?"
  ]},
-{t:"Các tôi-tớ của Đức Chúa Trời được đóng ấn",
+{t:"Chi phái Y-sơ-ra-ên thuộc linh mới được sáng tạo mới",
  h:[[1, "Các tôi-tớ của Đức Chúa Trời được đóng ấn"], [9, "Phước thiên-đàng của những kẻ được chọn"]],
  v:[
   "Sau việc ấy, tôi thấy bốn vị thiên-sứ đứng ở bốn-góc đất, cầm bốn hướng gió lại, hầu cho không gió nào thổi trên đất, trên biển, hay là trên cây nào.",
@@ -158,7 +158,7 @@ const BOOK = [
   "Chúng sẽ không đói, không khát nữa; cũng không có mặt trời, hoặc cơn nắng gắt nào hại đến mình.",
   "Vì Chiên Con ở giữa ngôi sẽ chăn-giữ và đưa chúng đến những suối nước sống; Đức Chúa Trời sẽ lau hết nước mắt nơi mắt chúng."
  ]},
-{t:"Ấn thứ bảy: Bảy ống loa. – Bốn vị thiên-sứ thổi loa",
+{t:"Ấn cuối cùng và 7 tiếng loa",
  h:[[1, "Ấn thứ bảy: Bảy ống loa. – Bốn vị thiên-sứ thổi loa"]],
  v:[
   "Khi Chiên Con mở ấn thứ bảy, trên trời yên-lặng chừng nửa giờ.",
@@ -175,7 +175,7 @@ const BOOK = [
   "Vị thiên-sứ thứ tư thổi loa, thì một phần ba mặt trời bị hại, một phần ba mặt trăng và một phần ba các ngôi sao cũng vậy, hầu cho một phần ba các vì sáng ấy đều bị tối-tăm, và hầu cho ban ngày mất một phần ba sáng, và ban đêm cũng vậy.",
   "Bấy giờ tôi nhìn xem, nghe chim phụng-hoàng bay giữa trời, kêu tiếng lớn rằng: Khốn thay! Khốn thay! Khốn thay cho những dân-sự trên đất, vì cớ tiếng loa mà ba vị thiên-sứ khác còn phải thổi nữa."
  ]},
-{t:"Thiên-sứ thứ năm và thứ sáu thổi loa",
+{t:"Châu chấu của vực sâu và thiên sứ phạm tội",
  h:[[1, "Thiên-sứ thứ năm thổi loa"], [13, "Thiên-sứ thứ sáu thổi loa"]],
  v:[
   "Vị thiên-sứ thứ năm thổi loa, thì tôi thấy một ngôi sao từ trời rơi xuống đất, và được ban cho chìa-khóa của vực sâu không đáy,",
@@ -200,7 +200,7 @@ const BOOK = [
   "Còn những người sót lại, chưa bị các tai-nạn đó giết đi, vẫn không ăn-năn những công-việc bởi tay chúng nó làm, cứ thờ-lạy ma-quỉ cùng thần-tượng bằng vàng, bạc, đồng, đá, và gỗ, là những tượng không thấy, không nghe, không đi được.",
   "Chúng nó cũng không ăn-năn những tội giết người, tà-thuật, gian-dâm, trộm-cướp của mình nữa."
  ]},
-{t:"Giăng nuốt sách của thiên-sứ cho",
+{t:"Sách Khải Thị đến từ trời và người Chăn Chiên Giao Ước",
  h:[[1, "Giăng nuốt sách của thiên-sứ cho"]],
  v:[
   "Đoạn, tôi lại thấy một vị thiên-sứ khác sức mạnh lắm, ở từ trời xuống, có đám mây bao-bọc lấy. Trên đầu người có mống; mặt người giống như mặt trời và chân như trụ lửa.",
@@ -215,7 +215,7 @@ const BOOK = [
   "Tôi lấy quyển sách nhỏ khỏi tay vị thiên-sứ và nuốt đi; trong miệng tôi nó ngọt như mật, nhưng khi tôi nuốt rồi, thì đắng ở trong bụng.",
   "Có lời phán cùng tôi rằng: Ngươi cần phải nói tiên-tri về nhiều dân nhiều nước, nhiều tiếng và nhiều vua nữa."
  ]},
-{t:"Hai người làm chứng bị giết và được sống lại",
+{t:"Hai chứng nhân và loa thứ 7",
  h:[[1, "Hai người làm chứng bị giết và được sống lại"], [15, "Thiên-sứ thứ bảy thổi loa. – Bài ca của hai mươi bốn trưởng-lão"]],
  v:[
   "Bấy giờ có người ban cho tôi một cây lau giống như cây gậy, và biểu tôi rằng: Hãy đứng dậy, đo đền-thờ Đức Chúa Trời, bàn-thờ, và những kẻ thờ-lạy tại đó.",
@@ -238,7 +238,7 @@ const BOOK = [
   "Các dân-tộc vốn giận-dữ, nhưng cơn thạnh-nộ của Ngài đã đến: Giờ đã tới, là giờ phán-xét kẻ chết, thưởng cho tôi-tớ Chúa là các đấng tiên-tri, thưởng cho các thánh và các người kính-sợ danh Chúa, thưởng cho kẻ nhỏ cùng kẻ lớn, và hủy-phá những kẻ đã hủy-phá thế-gian.",
   "Đền-thờ Đức Chúa Trời bèn mở ra ở trên trời, hòm giao-ước bày ra trong đền-thờ Ngài, rồi có chớp nhoáng, tiếng, sấm-sét, động-đất và mưa đá lớn."
  ]},
-{t:"Người đàn-bà có thai và con rồng",
+{t:"Chiến tranh giữa con rồng và Đức Chúa Trời",
  h:[[1, "Người đàn-bà có thai và con rồng"], [7, "Rồng bị thua các thiên-sứ"], [13, "Rồng bắt-bớ người đàn-bà và con-cái người"]],
  v:[
   "Đoạn, trên trời hiện ra một dấu lớn: Một người đàn-bà có mặt trời bao-bọc, dưới chân có mặt trăng, và trên đầu có mão triều-thiên bằng mười hai ngôi sao.",
@@ -260,7 +260,7 @@ const BOOK = [
   "Con rồng giận người đàn-bà, bèn đi tranh-chiến cùng con-cái khác của người, là những kẻ vẫn giữ các điều-răn của Đức Chúa Trời và lời chứng của Đức Chúa Jêsus.",
   "Con rồng đứng trên bãi cát của biển."
  ]},
-{t:"Con thú ở biển lên và con thú ở dưới đất lên",
+{t:"Dân Chúa nhận dấu con thú và bỏ đạo",
  h:[[1, "Con thú thứ nhất ở biển lên"], [11, "Con thú thứ nhì ở dưới đất lên"]],
  v:[
   "Đoạn, tôi thấy ở dưới biển lên một con thú có mười sừng bảy đầu, trên những sừng có mười cái mão triều-thiên, và trên những đầu có danh-hiệu sự phạm-thượng.",
@@ -282,7 +282,7 @@ const BOOK = [
   "hầu cho người nào không có dấu ấy, nghĩa là không có danh con thú hay số của tên nó, thì không thể mua cùng bán được.",
   "Đây tỏ ra sự khôn-ngoan: Kẻ nào thông-minh, hãy tính số con thú, vì đó là một số người; số nó là sáu trăm sáu mươi sáu."
  ]},
-{t:"Chiên Con và những kẻ được chuộc",
+{t:"Những trái đầu mùa, Núi Si-ôn, 144.000",
  h:[[1, "Chiên Con và những kẻ được chuộc"], [6, "Ba thiên-sứ rao-truyền sự phán-xét của Đức Chúa Trời"], [14, "Mùa gặt và mùa hái nho"]],
  v:[
   "Tôi nhìn xem, thấy Chiên Con đứng trên núi Si-ôn, và với Ngài có mười bốn vạn bốn ngàn người đều có danh Chiên Con và danh Cha Chiên Con ghi trên trán mình.",
@@ -306,7 +306,7 @@ const BOOK = [
   "Thiên-sứ quăng lưỡi liềm xuống đất, cắt vườn nho ở đất và ném nho vào thùng lớn thạnh-nộ của Đức Chúa Trời.",
   "Thùng ấy phải giày-đạp tại ngoài thành; rồi có huyết ở thùng chảy ra, huyết đó lên đến chỗ khớp ngựa, dài một quãng là một ngàn sáu trăm dặm."
  ]},
-{t:"Bài ca của những người thắng con thú",
+{t:"Trời mới đất mới, nơi thánh đền tạm chứng cớ",
  h:[[1, "Bài ca của những người thắng con thú"], [5, "Bảy bát thạnh-nộ của Đức Chúa Trời"]],
  v:[
   "Tôi thấy một điềm khác ở trên trời, vừa lớn vừa lạ: Bảy thiên-sứ cầm bảy tai-nạn sau-cùng, vì bởi các tai-nạn này làm hết cơn thạnh-nộ của Đức Chúa Trời.",
@@ -318,7 +318,7 @@ const BOOK = [
   "Một con trong bốn con sinh-vật ban cho bảy vị thiên-sứ bảy cái bát bằng vàng đựng đầy sự thạnh-nộ của Đức Chúa Trời, là Đấng hằng sống đời đời.",
   "Đền-thờ bèn đầy những khói, vì cớ sự vinh-hiển và oai-quyền của Đức Chúa Trời; chẳng ai được vào đền-thờ cho đến chừng nào bảy tai-nạn của bảy thiên-sứ được làm trọn."
  ]},
-{t:"Bảy tai-nạn sau-cùng trút xuống đất",
+{t:"7 bát thạnh nộ của Đức Chúa Trời",
  h:[[1, "Bảy tai-nạn sau-cùng trút xuống đất"]],
  v:[
   "Bấy giờ, tôi nghe một tiếng lớn từ trong đền-thờ ra, phán với bảy vị thiên-sứ rằng: Hãy đi, trút bảy bát thạnh-nộ của Đức Chúa Trời xuống đất.",
@@ -343,7 +343,7 @@ const BOOK = [
   "Mọi đảo đều ẩn-trốn, các núi chẳng còn thấy nữa.",
   "Những cục mưa đá lớn, nặng bằng một ta-lâng, ở trên trời rớt xuống trên loài người; loài người bèn nói phạm đến Đức Chúa Trời bởi cớ tai-nạn mưa đá ấy, vì là một tai-nạn gớm-ghê."
  ]},
-{t:"Sự phán-xét Ba-by-lôn lớn",
+{t:"Rượu dâm loạn của người chăn chiên giả dối",
  h:[[1, "Sự phán-xét Ba-by-lôn lớn"]],
  v:[
   "Bấy giờ trong bảy vị thiên-sứ cầm bảy bát ấy, có một vị đến gần mà nói với tôi rằng: Lại đây, ta sẽ chỉ cho ngươi sự phán-xét về con đại dâm-phụ, nó ngồi trên các dòng nước lớn kia.",
@@ -365,7 +365,7 @@ const BOOK = [
   "Bởi Đức Chúa Trời đã để cho chúng có lòng vâng làm theo ý-muốn Ngài cùng khiến chúng có chung một ý, và ban nước mình cho con thú, đến khi những lời Đức Chúa Trời phán được ứng-nghiệm.",
   "Người đàn-bà ngươi đã thấy, tức là cái thành lớn hành quyền trên các vua ở thế-gian."
  ]},
-{t:"Sự hủy-phá Ba-by-lôn lớn",
+{t:"Đám cưới với Satan phá hủy mọi dân tộc",
  h:[[1, "Sự hủy-phá Ba-by-lôn lớn"]],
  v:[
   "Sau điều đó, tôi thấy một vị thiên-sứ khác ở trên trời xuống, người có quyền lớn, và sự vinh-hiển người chiếu rực-rỡ trên đất.",
@@ -393,7 +393,7 @@ const BOOK = [
   "Ánh sáng đèn sẽ không chiếu nơi đó nữa, và người ta cũng chẳng còn nghe tiếng vợ chồng mới cưới, bởi vì các nhà buôn của ngươi đều là kẻ tôn-trọng trên đất, bởi vì mọi nước đều bị tà-thuật ngươi lừa-dối.",
   "Ấy chính trong thành nầy, mà đã tìm thấy huyết các đấng tiên-tri, các thánh-đồ, và hết thảy những kẻ đã bị giết trong thế-gian."
  ]},
-{t:"Bài ca khen-ngợi vì hủy-phá thành Ba-by-lôn",
+{t:"Tiệc cưới Chiên Con: thần thể",
  h:[[1, "Bài ca khen-ngợi vì hủy-phá thành Ba-by-lôn"], [6, "Lễ cưới Chiên Con"], [11, "Đấng trung-tín và chân-thật"], [17, "Sự thắng con thú và tiên-tri giả"]],
  v:[
   "Sự đó đoạn, tôi nghe ở trên trời như có tiếng lớn của lũ đông lắm rằng: A-lê-lu-gia! Sự cứu-chuộc, vinh-hiển, quyền-phép đều thuộc về Đức Chúa Trời chúng ta.",
@@ -418,7 +418,7 @@ const BOOK = [
   "Nhưng con thú bị bắt và tiên-tri giả là kẻ đã làm phép lạ trước mặt con thú, nhờ đó lừa-dối những người đã nhận dấu-hiệu con thú cùng thờ-lạy hình-tượng nó, cũng bị bắt với nó nữa; cả hai đều đương sống bị quăng xuống hồ có lửa và diêm cháy bừng bừng.",
   "Những kẻ khác đều bị giết bởi lưỡi gươm ra từ miệng Đấng cưỡi ngựa, và hết thảy chim-chóc đều được ăn thịt chúng nó no-nê."
  ]},
-{t:"Sa-tan bị xiềng. – Đức Chúa Jêsus quản-trị một ngàn năm",
+{t:"Linh hồn tử vì đạo và những người tham dự vào sự sống lại lần thứ 1",
  h:[[1, "Sa-tan bị xiềng. – Đức Chúa Jêsus quản-trị một ngàn năm"], [7, "Sa-tan được thả ra, rồi phải bị thua đời đời"], [11, "Sự phán-xét cuối-cùng"]],
  v:[
   "Đoạn, tôi thấy một vị thiên-sứ trên trời xuống, tay cầm chìa-khóa vực sâu và một cái xiềng lớn.",
@@ -437,7 +437,7 @@ const BOOK = [
   "Đoạn, Sự chết và Âm-phủ bị quăng xuống hồ lửa. Hồ lửa là sự chết thứ hai.",
   "Kẻ nào không được biên vào sách sự sống đều bị ném xuống hồ lửa."
  ]},
-{t:"Trời mới đất mới. – Giê-ru-sa-lem mới",
+{t:"SCJ - Trời mới đất mới được giao ước mới",
  h:[[1, "Trời mới đất mới. – Giê-ru-sa-lem mới"]],
  v:[
   "Đoạn, tôi thấy trời mới và đất mới; vì trời thứ nhất và đất thứ nhất đã biến đi mất, và biển cũng không còn nữa.",
@@ -468,7 +468,7 @@ const BOOK = [
   "Người ta sẽ đem vinh-hiển và phú-quí của các dân đến đó;",
   "kẻ ô-uế, người làm điều gớm-ghiếc và nói dối không hề được vào thành; nhưng chỉ có những kẻ đã biên tên trong sách sự sống của Chiên Con."
  ]},
-{t:"Phước của kẻ được chọn",
+{t:"Thành thánh có cây sự sống",
  h:[[1, "Phước của kẻ được chọn"], [6, "Những lời tiên-tri trong sách nầy là chắc-chắn"]],
  v:[
   "Thiên-sứ chỉ cho tôi xem sông nước sự sống, trong như lưu-ly, từ ngôi Đức Chúa Trời và Chiên Con chảy ra.",
