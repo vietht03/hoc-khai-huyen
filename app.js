@@ -504,7 +504,7 @@ function chat() {
   const e = sheet('Bot Khó Tính', '', '', 'chat'), head = e.querySelector('.row'), log = e.querySelector('.pg');
   head.insertAdjacentHTML('afterbegin', '<svg class="face" aria-hidden="true"><use href="#i-bot"/></svg>'); head.querySelector('h2').insertAdjacentHTML('beforeend', '<small>Hỏi về Khải Huyền và cách dùng web</small>');
   log.className = 'log'; log.setAttribute('aria-live', 'polite');
-  e.insertAdjacentHTML('beforeend', `<div class="ask"></div><form class="say2"><input id="bq" maxlength="300" placeholder="Hỏi đi, ngắn thôi" aria-label="Câu hỏi" ${noAuto} enterkeyhint="send"><button class="main" aria-label="Gửi">${ic('toi')}</button></form><p class="soft tiny">Câu hỏi được gửi tới Gemini của Google. Đừng ghi thông tin riêng.</p>`);
+  e.insertAdjacentHTML('beforeend', `<div class="ask"></div><form class="say2"><input id="bq" maxlength="300" placeholder="Hỏi đi, ngắn thôi" aria-label="Câu hỏi" ${noAuto} enterkeyhint="send"><button class="main" aria-label="Gửi">${ic('toi')}</button></form>`);
   const inp = $('#bq'), send = e.querySelector('.say2 button'), hints = e.querySelector('.ask');
   const draw = () => {
     if (!e.isConnected) return;
