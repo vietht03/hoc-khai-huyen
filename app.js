@@ -556,18 +556,17 @@ const bot = document.getElementById('bot'), phone = document.getElementById('pho
 let spot = get(BKEY);
 const place = () => { if (!spot) return; bot.style.right = 'auto'; bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px'; aim(); };
 const moveBot = (x, y) => { const w = phone.clientWidth - bot.offsetWidth, h = phone.clientHeight - bot.offsetHeight, lim = v => Math.max(0, Math.min(1, v)); spot = { x: lim(x / w), y: lim(y / h) }; place(); };
-// Cứ 10 giây Sa-tan tự bay sang chỗ khác một đoạn, chọn chỗ ít đè lên nút bấm nhất. Chỗ tự bay tới không lưu, chỉ lưu chỗ người dùng kéo.
-let fly = 0; const roam = () => { clearInterval(fly); fly = setInterval(hop, 10000); };
+// Cứ 15 giây Sa-tan tự trượt một đoạn dọc mép trái hoặc phải (mép đang gần nhất), không ra giữa màn hình, không đè lên nút bấm; hết chỗ trống thì đứng yên. Chỗ tự bay tới không lưu, chỉ lưu chỗ người dùng kéo.
+let fly = 0; const roam = () => { clearInterval(fly); fly = setInterval(hop, 15000); };
 const quiet = () => uid === null || document.hidden || !bot.offsetWidth || bot.matches('.keo') || $('.sheet') || document.activeElement?.matches('input:not([type=checkbox]),textarea'); // đang gõ, đang mở hộp hay đang thi thì im
 function hop() {
   if (quiet() || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const o = phone.getBoundingClientRect(), w = bot.offsetWidth, x0 = bot.offsetLeft, y0 = bot.offsetTop, X = phone.clientWidth - w, Y = phone.clientHeight - w;
   const hard = [...phone.querySelectorAll('button:not(#bot,#tip),a,input,textarea,label')].map(e => e.getBoundingClientRect()).filter(r => r.width);
   const cost = (x, y) => hard.reduce((n, r) => n + Math.max(0, Math.min(x + w, r.right - o.left - phone.clientLeft) - Math.max(x, r.left - o.left - phone.clientLeft)) * Math.max(0, Math.min(y + w, r.bottom - o.top - phone.clientTop) - Math.max(y, r.top - o.top - phone.clientTop)), 0);
-  let best = null;
-  for (let i = 0; i < 60; i++) { const a = Math.random() * 2 * Math.PI, d = 90 + Math.random() * 130, x = x0 + Math.cos(a) * d, y = y0 + Math.sin(a) * d; if (x < 4 || y < 4 || x > X - 4 || y > Y - 4) continue; const c = cost(x, y); if (!best || c < best.c) best = { x, y, c }; if (!c) break; }
-  if (!best) return;
-  bot.style.right = 'auto'; bot.style.left = x0 + 'px'; bot.style.top = y0 + 'px'; void bot.offsetWidth; bot.classList.add('bay'); moveBot(best.x, best.y);
+  const x = x0 < X / 2 ? 4 : X - 4, free = []; for (let y = 4; y <= Y - 4; y += 4) if (!cost(x, y)) free.push(y);
+  const far = (lo, hi) => free.filter(y => Math.abs(y - y0) >= lo && Math.abs(y - y0) <= hi), ys = [far(70, 220), far(40, 1e4)].find(l => l.length); if (!ys) return;
+  bot.style.right = 'auto'; bot.style.left = x0 + 'px'; bot.style.top = y0 + 'px'; void bot.offsetWidth; bot.classList.add('bay'); moveBot(x, ys[Math.random() * ys.length | 0]);
   const end = performance.now() + 1300, follow = () => { aim(); if (bot.matches('.bay')) performance.now() < end ? requestAnimationFrame(follow) : bot.classList.remove('bay'); }; follow(); // bong bóng bay theo
 }
 roam();
@@ -581,25 +580,27 @@ bot.hidden = !online(); {
   bot.onkeydown = x => { moved = false; const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[x.key]; if (d) { x.preventDefault(); moveBot(bot.offsetLeft + d[0], bot.offsetTop + d[1]); put(BKEY, spot); } };
   new ResizeObserver(() => place()).observe(phone);
 }
-// Cứ 20 giây Sa-tan nói mỉa một câu, bong bóng trỏ vào nút. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
-const MIA = [ // giọng chung: ngươi lười thì Satan mừng, còn Cha trên trời thì không
+// Cứ 20 giây bot nói mỉa một câu, bong bóng trỏ vào nút. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
+const MIA = [ // người nói là Bot Khó Tính, chỉ mượn hình Satan: gọi Satan là kẻ thứ ba, không xưng là Satan
   () => 'Cứ lười tiếp đi, Satan thích lắm. Còn Cha của ngươi ở trên trời thì không.',
-  () => 'Để mai hãy học nhé? Ta vỗ tay, còn Cha ngươi thì đang chờ.',
-  () => 'Ngươi nghỉ một ngày, ta vui một ngày. Cha ngươi thì không vui đâu.',
-  () => 'Lướt điện thoại tiếp đi, ta không mách Cha ngươi đâu. Mà Ngài thấy rồi.',
-  () => 'Sách bám bụi rồi kìa. Ta thì mừng, còn Cha ngươi thì buồn.',
-  () => 'Ngủ đi, học làm gì. Ta ru cho, còn Cha ngươi thì đang gọi dậy đấy.',
-  () => 'Ta thuộc cả 405 câu. Con của Cha trên trời mà thua ta à?',
-  () => 'Bận lắm hả? Ta thích chữ "bận" của ngươi. Cha ngươi thì nghe mãi rồi.',
-  () => 'Cha ngươi gửi cho cả một quyển sách, mà ngươi chưa đọc. Ta cảm ơn nhé.',
-  () => 'Bỏ cuộc đi, ta mở tiệc ăn mừng. Trên trời thì chẳng ai mừng đâu.',
-  () => 'Ngươi học một câu là ta mất vui cả ngày. Thôi đừng học nhé?',
-  () => 'Chờ Chúa nhật mới mở sách à? Sáu ngày kia ta giữ giùm cho.',
-  () => !S.e1 && `Mới ${S.best1 || 0}/${N} tiêu đề. Ta hài lòng lắm, còn Cha ngươi thì chưa.`,
-  () => S.e1 && done2() < N && `Điền chỗ mới ${done2()}/${N} đoạn. Cứ chậm vậy đi, ta thích lắm.`,
-  () => S.e1 && done2() === N && done3() < TOTAL && `${done3()}/${TOTAL} câu rồi à? Dừng ở đó đi, kẻo Cha ngươi vui mất.`,
-  () => done3() === TOTAL && 'Thuộc hết rồi à? Cha ngươi vui, còn ta thì bực. Quên bớt đi!',
-  () => S.name && S.name.length < 19 && `${S.name} ơi, lười thêm chút nữa đi, Satan thích lắm.`];
+  () => 'Lười cỡ ngươi thì Satan khỏi cần cám dỗ, nó xin nghỉ phép rồi.',
+  () => 'Satan còn thuộc Kinh Thánh hơn ngươi. Biết ngượng chưa?',
+  () => 'Lại "để mai" à? Satan đóng khung câu đó treo đầu giường rồi.',
+  () => 'Miệng thì thưa Cha, tay thì lướt điện thoại. Cha ngươi thấy hết đấy.',
+  () => 'Cha ngươi cho cả quyển sách, ngươi đọc được mỗi cái bìa. Giỏi quá nhỉ?',
+  () => 'Bận à? Bận lướt hay bận ngủ? Dối ta thì được, dối Cha ngươi thì không.',
+  () => 'Phim 50 tập thì xem một mạch, 22 đoạn thì than dài. Hết nói nổi.',
+  () => 'Satan mà phát bằng khen lười thì ngươi giải nhất, khỏi cần thi.',
+  () => 'Nhìn ta làm gì? Chữ không tự bò vào đầu ngươi đâu, đồ lười.',
+  () => 'Xin Cha thì đủ thứ, Cha bảo đọc sách thì làm ngơ. Coi được không?',
+  () => 'Cầm điện thoại cả ngày không mỏi, cầm sách một phút đã kêu mệt.',
+  () => 'Sách bám bụi dày hơn cả chữ ngươi thuộc. Vậy mà nhận là con Chúa.',
+  () => 'Satan chẳng sợ ngươi đâu. Có thuộc câu nào mà nó phải sợ?',
+  () => !S.e1 && `${S.best1 || 0}/${N} tiêu đề mà cũng ngồi thở phào à? Satan cười đau cả bụng.`,
+  () => S.e1 && done2() < N && `Điền chỗ ${done2()}/${N} đoạn. Rùa còn sốt ruột giùm ngươi.`,
+  () => S.e1 && done2() === N && done3() < TOTAL && `${done3()}/${TOTAL} câu mà đã vênh mặt? Satan chỉ chờ ngươi bỏ cuộc thôi.`,
+  () => done3() === TOTAL && 'Thuộc hết rồi à? Khoan vênh. Mai quên một chữ là Satan cười cho.',
+  () => S.name && S.name.length < 19 && `${S.name}! Satan vừa điểm danh đội lười, tên ngươi đứng đầu.`];
 let lines = [], tipOff = 0;
 function hush() { clearTimeout(tipOff); document.getElementById('tip')?.remove(); }
 function aim() { // đặt bong bóng dưới nút, nút ở nửa dưới thì đặt lên trên; mũi nhọn luôn chỉ vào giữa nút
