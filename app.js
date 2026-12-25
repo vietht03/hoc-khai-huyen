@@ -590,7 +590,7 @@ bot.hidden = !online(); {
   bot.onkeydown = x => { moved = false; const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[x.key]; if (d) { x.preventDefault(); moveBot(bot.offsetLeft + d[0], bot.offsetTop + d[1]); put(BKEY, spot); } };
   new ResizeObserver(() => place()).observe(phone);
 }
-// Cứ 20 giây bot nói mỉa một câu, bong bóng trỏ vào nút, tự tắt sau 10 giây; chạm, kéo hay sang trang khác không làm mất. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
+// Cứ 1 phút bot nói mỉa một câu, bong bóng trỏ vào nút, tự tắt sau 8 giây; chạm, kéo hay sang trang khác không làm mất. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
 const gio = () => new Date().getHours();
 const MIA = [ // người nói là Bot Khó Tính, chỉ mượn hình Satan: gọi Satan là kẻ thứ ba, không xưng là Satan
   () => 'Cứ lười tiếp đi, Satan thích lắm. Còn Cha của ngươi ở trên trời thì không.',
@@ -669,9 +669,9 @@ function tease(t) {
   if (quiet()) return;
   while (!t) { if (!lines.length) lines = shuffle(MIA); t = lines.pop()(); }
   hush(); const e = document.createElement('div'); e.id = 'tip'; e.setAttribute('aria-hidden', 'true'); e.textContent = t; bot.after(e); aim();
-  tipOff = setTimeout(hush, 10000);
+  tipOff = setTimeout(hush, 8000);
 }
-setInterval(() => tease(), 20000);
+setInterval(() => tease(), 60000);
 function hint() { place(); aim(); if (S.tip || phone.dataset.view !== 'dau') return; S.tip = 1; store(); tease('Ta biết tất cả'); } // lần đầu vào thì chào ngay
 
 /* ---------- Điều hướng ---------- */
