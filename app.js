@@ -30,7 +30,7 @@ const store = () => { if (uid !== null) put(keyOf(uid), S); };
 const save = () => { store(); later(); };
 const tidy = t => t.trim().replace(/\s+/g, ' ');
 const named = n => { S.name = n; const { cur, list } = people(); saveP({ cur, list: list.map(x => x.id === uid ? { ...x, name: n } : x) }); };
-function open(id) { uid = id; S = { ...fresh(), ...get(keyOf(id)) }; G = get(GKEY()); synced = ''; const x = people().list.find(x => x.id === id); if (x) S.name = x.name; if (!wrote()) S.d1 = null; }
+function open(id) { uid = id; S = { ...fresh(), ...get(keyOf(id)) }; G = get(GKEY()); synced = ''; const x = people().list.find(x => x.id === id); if (x) S.name = x.name; if (!wrote()) S.d1 = null; m1 = S.q1 ? 'luyen' : 'hoc'; m2 = S.m2 || 'luyen'; } // đang luyện dở thì mở lại đúng chỗ
 function enter(name) { // tên đã có trên máy thì mở lại, tên mới thì bắt đầu từ đầu
   const { list } = people(); let x = list.find(x => same(x.name, name));
   if (!x) list.push(x = { id: list.length ? Date.now().toString(36) : '0', name });
@@ -121,7 +121,7 @@ const noPaste = e => { e.onpaste = e.ondrop = x => { x.preventDefault(); toast('
 function gate() {
   const { list } = people(), old = !list.length && get(KEY), had = old && (old.e1 || old.best1 || old.l1 || [old.z2, old.e2, old.v].some(o => Object.keys(o || {}).length));
   document.getElementById('phone').dataset.view = 'ten';
-  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('ten', 'medal')}<h2>Bạn tên gì?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
+  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2>Bạn tên gì?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
   ${had ? '<p class="box soft">Máy này đang có sẵn tiến độ học. Tên nhập lần này sẽ giữ tiến độ đó.</p>' : ''}${list.length ? `<div class="body"><p class="soft">Đã học trên máy này</p><div class="pg">${list.map(x => `<button class="ng" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}</div>`;
   const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); route(); toast(`Chào ${S.name}!`); fetchNew(); };
   $('form').onsubmit = x => { x.preventDefault(); const n = tidy(inp.value); if (!n) return inp.focus(), toast('Ghi tên bạn trước nhé.'); inp.blur(); go(n); };
@@ -174,7 +174,7 @@ function home() {
   const steps = [['#tieu-de', 'Thuộc tiêu đề', 'Nhớ tên 22 đoạn', S.e1 ? N : Math.min(N, S.best1 || 0), N, !!S.e1], ['#dien-cho', 'Điền chỗ trống', S.e1 && easyAll() < N ? `Mức Dễ ${easyAll()}/${N} khải` : 'Điền từ còn thiếu', done2(), N, done2() === N], ['#thuoc-long', 'Từng câu từng chữ', `Viết lại ${TOTAL} câu`, done3(), TOTAL, done3() === TOTAL]];
   const now = steps.findIndex(x => !x[5]), left = steps.filter(x => !x[5]).length;
   const step = ([h, t, sub, n, m, ok], i) => `<li class="${ok && !shut(h.slice(1)) ? 'past' : i === now ? 'now' : ''}${shut(h.slice(1)) ? ' lock' : ''}"><a class="step" href="${h}"${i === now ? ' aria-current="step"' : ''}><span class="node">${shut(h.slice(1)) ? ic('khoa') : ok ? ic('dau') : i + 1}</span><span class="st"><b>${t}</b><small>${shut(h.slice(1)) ? `Xong đợt ${i} mới mở` : ok ? 'Đã hoàn thành' : sub}</small>${!ok && (n || i === now) ? bar(n / m) : ''}</span><span class="ct"><b>${n}</b>/${m}</span>${ic('toi', 'go')}</a></li>`;
-  app.innerHTML = `<div class="hero"><button class="hb" id="hl" aria-label="Ảnh trước">${ic('toi', 'back')}</button><div id="ha" role="img" aria-live="polite"></div><p id="hq">Đố bạn đây là Khải đoạn mấy?</p><button class="hb" id="hr" aria-label="Ảnh sau">${ic('toi')}</button><button id="who" aria-label="Đang học: ${esc(S.name)}. Đổi người">${ic('ten')}<span>${esc(S.name)}</span></button></div>
+  app.innerHTML = `<div class="hero"><button class="hb" id="hl" aria-label="Ảnh trước">${ic('toi', 'back')}</button><div id="ha" role="img" aria-live="polite"></div><p id="hq">Đố bạn đây là Khải đoạn mấy?</p><button class="hb" id="hr" aria-label="Ảnh sau">${ic('toi')}</button><button id="who" aria-label="Đang học: ${esc(S.name)}. Đổi người">${ic('nguoi', 'avt')}<span>${esc(S.name)}</span></button></div>
   <div class="wrap home"><div class="row sp hd"><div><h2>Lộ trình</h2><small>${left ? `Đợt ${now + 1} trong 3` : 'Đã xong cả ba đợt'}</small></div><div class="ring" role="img" aria-label="Hoàn thành ${p}%"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20.500"/><circle cx="24" cy="24" r="20.500" pathLength="100" stroke-dasharray="${p} 100"/></svg><b>${p}%</b></div></div><ol class="road">${steps.map(step).join('')}</ol><div class="row acts cta"><a class="btn main" href="${next[0]}">${next[1]}</a>${d ? `<a class="btn" href="#on-lai" aria-label="Ôn lại ${d} câu tới hạn">${ic('on')}Ôn ${d} câu</a>` : ''}</div></div>`;
   hero(); $('#who').onclick = who;
 }
@@ -184,7 +184,7 @@ const LV = [['de', 'Dễ'], ['tb', 'Trung bình'], ['kho', 'Khó']];
 const levels = (id, cur, lock = []) => `<div class="seg lvs" id="${id}">${LV.map(([v, t]) => { const off = lock.includes(v); return `<button data-v="${v}" aria-pressed="${v === cur}"${off ? ` class="off" aria-label="${t}, đang khóa"` : ''}>${off ? ic('khoa') : ''}${t}</button>`; }).join('')}</div>`;
 // Khay gợi ý: kéo từ thả vào ô, hoặc chạm từ để điền vào ô đang chọn.
 // Mỗi lượt chỉ bày vài từ, luôn có từ đúng của ô đang chọn, để khay vừa khung.
-function tray(gs, box, extra, max, pg, done) {
+function tray(gs, box, extra, max, pg, done, keep) {
   let cur = 0;
   const focus = i => { gs.forEach(g => g.classList.remove('cur')); cur = i; if (!gs[i]) return; gs[i].classList.add('cur');
     const all = shuffle([...box.querySelectorAll('.chip')]), hit = all.find(b => b.textContent === gs[i].dataset.w), on = new Set([hit, ...all.filter(b => b !== hit)].slice(0, max));
@@ -192,13 +192,13 @@ function tray(gs, box, extra, max, pg, done) {
   const put = (b, g) => {
     if (!g || g.classList.contains('ok')) return;
     if (!fits(g, b.textContent)) { [b, g].forEach(x => x.classList.add('no')); setTimeout(() => [b, g].forEach(x => x.classList.remove('no')), 500); return; }
-    b.remove(); g.value = g.dataset.w; g.classList.add('ok');
+    b.remove(); g.value = g.dataset.w; g.classList.add('ok'); keep?.(g);
     const from = gs.indexOf(g), left = [...gs.keys()].filter(i => !gs[i].classList.contains('ok'));
     if (!left.length) { focus(-1); box.innerHTML = `<b class="fix">Đúng hết rồi!</b>`; done?.(); return; }
     focus(left.find(i => i > from) ?? left[0]);
   };
   gs.forEach((g, i) => { g.readOnly = true; g.tabIndex = -1; g.onclick = () => g.classList.contains('ok') || focus(i); });
-  box.innerHTML = shuffle([...gs.map(g => g.dataset.w), ...extra]).map(w => `<button class="chip">${esc(w)}</button>`).join('');
+  box.innerHTML = shuffle([...gs.filter(g => !g.classList.contains('ok')).map(g => g.dataset.w), ...extra]).map(w => `<button class="chip">${esc(w)}</button>`).join('');
   box.querySelectorAll('button').forEach(b => {
     let x0, y0, ghost, over, x, y, moved;
     const end = () => { ghost?.remove(); ghost = null; b.classList.remove('lift'); over?.classList.remove('over'); };
@@ -213,11 +213,18 @@ function tray(gs, box, extra, max, pg, done) {
     b.onpointercancel = () => { end(); over = null; };
     b.onclick = () => { if (moved) { moved = false; return; } const g = gs[cur]; put(b, g); };
   });
-  focus(0);
+  focus(Math.max(0, gs.findIndex(g => !g.classList.contains('ok'))));
 }
 
+// Thanh tiến độ của lượt luyện, kèm nút Khởi động lại (#rs) đưa lượt này về 0.
+const prog = (n, t, tx) => `<div class="tien">${bar(n / t)}<div class="row sp"><p class="soft" aria-live="polite">${tx}</p><button id="rs">${ic('on')}Khởi động lại</button></div></div>`;
+const onReset = (t, go) => $('#rs').onclick = () => {
+  const e = pop('Khởi động lại?', `<p>Lượt luyện này về <b>0/${t}</b> và làm lại từ đầu. Những phần đã đạt và đã mở khóa vẫn giữ nguyên.</p>`, '<button class="main" id="ry">Khởi động lại</button><button class="ghost" id="ls">Để sau</button>', 'on');
+  $('#ls').onclick = e.shut; $('#ry').onclick = () => { e.remove(); go(); };
+};
+
 /* ---------- Đợt 1: tiêu đề ---------- */
-let m1 = 'hoc', q1;
+let m1 = 'hoc';
 // Phần thi mở khi luyện một lượt đủ 22 tiêu đề và đúng ngay lần đầu từ PASS1 câu. S.l1 = lượt luyện tốt nhất. Ai đã thi được mức đó từ trước thì khỏi luyện lại.
 const PASS1 = 20, open1 = () => !!S.e1 || Math.max(S.l1 || 0, S.best1 || 0) >= PASS1;
 const pool = () => shuffle([...Array(N).keys()]); // luôn đủ 22 tiêu đề, ngẫu nhiên
@@ -238,12 +245,16 @@ function titles() {
     if (v === 'thi' && !open1()) {
       const e = pop('Phần thi đang khóa', `<p>Luyện một lượt đủ ${N} tiêu đề, đúng ngay lần đầu từ <b>${PASS1}/${N}</b> câu thì mới được thi. ${S.l1 ? `Lượt tốt nhất ${S.l1}/${N}.` : 'Chưa luyện xong lượt nào.'}</p>`, '<button class="main" id="lt">Vào luyện</button><button class="ghost" id="ls">Để sau</button>', 'khoa');
       $('#ls').onclick = e.shut; $('#lt').onclick = () => { m1 = 'luyen'; titles(); }; return;
-    } quit(() => { m1 = v; q1 = null; titles(); }); });
+    } quit(() => { m1 = v; titles(); }); });
   ({ hoc: t1study, luyen: t1quiz, thi: t1exam })[m1]();
 }
-// Mỗi trang đúng 5 khải: màn hình thấp thì thu chữ dần (f1 đến f4) cho đến khi vừa.
+// Mỗi trang xếp được bao nhiêu khải thì xếp bấy nhiêu; màn hình thấp thì thu chữ dần (f1 đến f4) để cả 22 khải không quá 5 trang.
 function five(el, ol) {
-  const fit = () => { if (el.isConnected && el.clientWidth) for (let k = 0; k < 5; k++) { ol.className = `list five${k ? ' f' + k : ''}`; if (Math.round((el.scrollWidth + COL) / (el.clientWidth + COL)) <= Math.ceil(N / 5)) break; } };
+  const fit = () => { if (!el.isConnected || !el.clientWidth) return;
+    const use = k => { ol.className = `list five${k ? ' f' + k : ''}`; return Math.round((el.scrollWidth + COL) / (el.clientWidth + COL)); };
+    let k = 0, n; while ((n = use(k)) > Math.ceil(N / 5) && k < 4) k++;
+    for (let j = k + 1; j < 3; j++) { const m = use(j); if (m < n) { n = m; k = j; } } // thu chữ nhẹ mà bớt được một trang thì thu
+    use(k); };
   fit(); new ResizeObserver(fit).observe(el); document.fonts?.ready.then(fit);
 }
 function t1study(page = 0) {
@@ -251,23 +262,28 @@ function t1study(page = 0) {
   five($('.pg'), $('.five'));
   pager($('.pg'), { page });
 }
-function t1quiz() { // đi hết 22 tiêu đề, câu sai được hỏi lại ở cuối
-  q1 ||= { list: shuffle(pool()), total: N, ok: 0, miss: new Set() };
+// Đi hết 22 tiêu đề, câu sai được hỏi lại ở cuối. Lượt đang làm nằm trong S.q1 nên lần sau vào vẫn đúng câu đó, cùng các lựa chọn đó (now).
+function t1quiz() {
+  if (!S.q1) { S.q1 = { list: pool(), total: N, ok: 0, miss: [], now: null }; store(); }
+  const q1 = S.q1, again = () => { S.q1 = null; t1quiz(); };
   if (!q1.list.length) {
-    const good = q1.total - q1.miss.size, was = open1(); if (good > (S.l1 || 0)) { S.l1 = good; save(); }
+    const good = q1.total - q1.miss.length, was = open1(); if (good > (S.l1 || 0)) { S.l1 = good; save(); }
     const can = open1(); if (can && !was) { titles(); toast('Phần thi đã mở!'); return; }
-    $('#p').innerHTML = `<div class="box">${ic('ten', 'medal')}<h2>Xong ${q1.total} tiêu đề</h2><p>Đúng ngay lần đầu ${good} / ${q1.total}.${q1.miss.size ? ` Nên xem lại đoạn ${[...q1.miss].map(i => i + 1).sort((a, b) => a - b).join(', ')}.` : can ? ' Sẵn sàng thi rồi!' : ''}</p>${can ? '' : `<p class="soft">Muốn mở phần thi: đúng ngay lần đầu từ ${PASS1}/${N} câu.</p>`}<div class="row"><button${can ? '' : ' class="main"'} id="ag">Luyện lại</button>${can ? '<button class="main" id="ex">Sang phần thi</button>' : ''}</div></div>`;
-    $('#ag').onclick = () => { q1 = null; t1quiz(); }; if (can) $('#ex').onclick = () => { m1 = 'thi'; q1 = null; titles(); }; return;
+    $('#p').innerHTML = `<div class="box">${ic('ten', 'medal')}<h2>Xong ${q1.total} tiêu đề</h2><p>Đúng ngay lần đầu ${good} / ${q1.total}.${q1.miss.length ? ` Nên xem lại đoạn ${[...q1.miss].map(i => i + 1).sort((a, b) => a - b).join(', ')}.` : can ? ' Sẵn sàng thi rồi!' : ''}</p>${can ? '' : `<p class="soft">Muốn mở phần thi: đúng ngay lần đầu từ ${PASS1}/${N} câu.</p>`}<div class="row"><button${can ? '' : ' class="main"'} id="ag">Luyện lại</button>${can ? '<button class="main" id="ex">Sang phần thi</button>' : ''}</div></div>`;
+    $('#ag').onclick = again; if (can) $('#ex').onclick = () => { m1 = 'thi'; S.q1 = null; store(); titles(); }; return;
   }
-  const i = q1.list[0], rev = Math.random() < .5;
-  const used = new Set([BOOK[i].t]), near = shuffle([...Array(N).keys()].filter(k => k !== i)).sort((a, b) => (Math.abs(a - i) > 4) - (Math.abs(b - i) > 4)).filter(k => !used.has(BOOK[k].t) && used.add(BOOK[k].t)).slice(0, 3), opts = shuffle([i, ...near]);
-  $('#p').innerHTML = `<div>${bar(q1.ok / q1.total)}<p class="soft" aria-live="polite">Đã xong ${q1.ok} / ${q1.total}${q1.miss.size ? `, sai ${q1.miss.size} câu` : ''}</p></div><div class="pg"><h2>${rev ? `“${BOOK[i].t}” là tiêu đề Khải đoạn mấy?` : `Khải đoạn ${i + 1} có tiêu đề là gì?`}</h2><div class="quiz">${opts.map(o => `<button data-o="${o}">${rev ? 'Khải đoạn ' + (o + 1) : BOOK[o].t}</button>`).join('')}</div></div><div id="nx"></div>`;
-  const here = q1; pager($('.pg'));
+  const i = q1.list[0]; if (!q1.now) {
+    const used = new Set([BOOK[i].t]), near = shuffle([...Array(N).keys()].filter(k => k !== i)).sort((a, b) => (Math.abs(a - i) > 4) - (Math.abs(b - i) > 4)).filter(k => !used.has(BOOK[k].t) && used.add(BOOK[k].t)).slice(0, 3), opts = shuffle([i, ...near]);
+    q1.now = { rev: Math.random() < .5, opts }; store();
+  }
+  const { rev, opts } = q1.now;
+  $('#p').innerHTML = `${prog(q1.ok, q1.total, `Đã xong ${q1.ok} / ${q1.total}${q1.miss.length ? `, sai ${q1.miss.length} câu` : ''}`)}<div class="pg"><h2>${rev ? `“${BOOK[i].t}” là tiêu đề Khải đoạn mấy?` : `Khải đoạn ${i + 1} có tiêu đề là gì?`}</h2><div class="quiz">${opts.map(o => `<button data-o="${o}">${rev ? 'Khải đoạn ' + (o + 1) : BOOK[o].t}</button>`).join('')}</div></div><div id="nx"></div>`;
+  pager($('.pg')); onReset(q1.total, again);
   $$('.quiz button').forEach(b => b.onclick = () => {
     const ok = +b.dataset.o === i; $$('.quiz button').forEach(x => { x.disabled = true; if (+x.dataset.o === i) x.classList.add('ok'); });
-    q1.list.shift();
-    if (ok) { q1.ok++; setTimeout(() => q1 === here && $('.quiz') && t1quiz(), 650); }
-    else { q1.miss.add(i); q1.list.push(i); b.classList.add('no'); $('#nx').innerHTML = '<button class="main">Câu tiếp</button>'; $('#nx button').onclick = t1quiz; $('#nx button').focus(); }
+    q1.list.shift(); q1.now = null;
+    if (ok) { q1.ok++; store(); setTimeout(() => S.q1 === q1 && $('.quiz') && t1quiz(), 650); }
+    else { if (!q1.miss.includes(i)) q1.miss.push(i); q1.list.push(i); store(); b.classList.add('no'); $('#nx').innerHTML = '<button class="main">Câu tiếp</button>'; $('#nx button').onclick = t1quiz; $('#nx button').focus(); }
   });
 }
 function t1exam() {
@@ -293,7 +309,10 @@ function intro(el, id, tip, go) {
 }
 
 /* ---------- Đợt 2: điền chỗ trống ---------- */
-let m2 = 'luyen', page = 0;
+let m2 = 'luyen';
+// Lượt luyện của từng khải ở từng mức, nhớ để lần sau vào làm tiếp: p = phần đang làm, z = [phần đã xong], w = {phần: {bl: ô trống, a: {ô: [chữ đã điền, 1 nếu đúng]}}}.
+// Khởi động lại chỉ xóa lượt này, không động tới S.z2 (thành tích để mở khóa).
+const run2 = (lv, c) => (S.r2 ||= {})[lv + c] ||= { p: 0, z: lv === 'de' ? [...S.z2?.[c] || []] : [], w: {} };
 const words = v => v.split(' ').map(w => { const m = w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u); return { a: m[1], w: m[2], z: m[3] }; });
 const VS = c => BOOK[c - 1].v;
 function pick(c, vs, lv) { // ô trống = [từ bắt đầu, số từ], chọn ngẫu nhiên: Dễ 1 từ, Trung bình 2-3 từ liền nhau, Khó cụm 3-5 từ
@@ -332,44 +351,52 @@ const nums = [...Array(N).keys()].map(i => i + 1), pass2 = c => S.e2[c] >= PASS2
 const shut2 = () => easyAll() < N ? ['tb', 'kho'] : done2() < N ? ['kho'] : [];
 const after = (c, ok) => [...nums.slice(c), ...nums.slice(0, c)].find(i => !ok(i)); // khải kế tiếp chưa xong
 function blanks() {
-  const c = S.ch, V = VS(c).length; if (shut2().includes(S.l2)) S.l2 = shut2().includes('tb') ? 'de' : 'tb'; const lv = S.l2 || 'de'; if (lv === 'de') m2 = 'luyen';
+  const c = S.c2 = S.ch, V = VS(c).length; if (shut2().includes(S.l2)) S.l2 = shut2().includes('tb') ? 'de' : 'tb'; const lv = S.l2 || 'de'; if (lv === 'de') m2 = 'luyen'; S.m2 = m2; store();
   const sc = lv === 'kho' ? S.h2 || {} : S.e2, info = i => [VS(i).length + ' câu', lv === 'de' ? easyOk(i) : sc[i] >= PASS2]; // tô đỏ là đã xong ở mức đang chọn
   app.innerHTML = `<div class="wrap"><div class="top">${levels('l2', lv, shut2())}${chBtn()}${lv === 'de' ? '' : seg('m2', [['luyen', 'Luyện'], ['thi', 'Thi cả đoạn']], m2)}</div><div id="p" class="body"></div></div>`;
   const goL2 = v => {
-    if (!shut2().includes(v)) { S.l2 = v; page = 0; save(); blanks(); return; }
+    if (!shut2().includes(v)) { S.l2 = v; save(); blanks(); return; }
     const de = shut2().includes('tb'), to = de ? after(c - 1, easyOk) : after(c - 1, pass2);
     const e = pop(`${v === 'tb' ? 'Trung bình' : 'Khó'} đang khóa`, `<p>${v === 'tb' ? `Làm xong mức Dễ của cả <b>${N} khải</b> mới mở Trung bình.` : `Thi đạt từ ${PASS2}% ở mức Trung bình cả <b>${N} khải</b> mới mở Khó.`} ${de ? `Đã xong mức Dễ ${easyAll()}/${N} khải.` : `Đã đạt ${done2()}/${N} khải.`}</p>`, `<button class="main" id="ez">Làm Khải ${to}</button><button class="ghost" id="ls">Để sau</button>`, 'khoa');
-    $('#ls').onclick = e.shut; $('#ez').onclick = () => { if (S.ch === to && lv === (de ? 'de' : 'tb')) return e.shut(); S.ch = to; S.l2 = de ? 'de' : 'tb'; page = 0; save(); blanks(); };
+    $('#ls').onclick = e.shut; $('#ez').onclick = () => { if (S.ch === to && lv === (de ? 'de' : 'tb')) return e.shut(); S.ch = to; S.l2 = de ? 'de' : 'tb'; save(); blanks(); };
   };
   onSeg('l2', goL2);
-  onSeg('m2', v => { m2 = v; page = 0; blanks(); });
-  onCh(info, v => { S.ch = +v; page = 0; save(); blanks(); });
+  onSeg('m2', v => { m2 = v; blanks(); });
+  onCh(info, v => { S.ch = +v; save(); blanks(); });
   if (intro($('#p'), 'l2', TIP[lv], blanks)) return;
   if (m2 === 'thi') return f2exam(V, lv);
-  const pages = Math.ceil(V / 3); page = Math.min(page, pages - 1);
-  const vs = [...Array(V).keys()].map(i => i + 1).slice(page * 3, page * 3 + 3), bl = pick(c, vs, lv);
-  $('#p').innerHTML = `<div class="scr pg">${gapsHtml(c, bl)}</div>${lv === 'de' ? '<div class="chips" id="cp"></div>' : '<div class="row acts"><button class="main" id="ck">Kiểm tra</button><button id="nw">Đổi ô trống</button></div>'}`;
-  const turn = d => { page += d; blanks(); };
+  const pages = parts2(c), R = run2(lv, c), page = R.p = Math.min(R.p, pages - 1);
+  const vs = [...Array(V).keys()].map(i => i + 1).slice(page * 3, page * 3 + 3), W = R.w[page] ||= { bl: pick(c, vs, lv), a: {} }, bl = W.bl; store();
+  const count = () => `Đã xong ${R.z.length} / ${pages} phần`, keep = g => { W.a[g.id] = [g.value, g.classList.contains('ok') ? 1 : 0]; store(); };
+  // Xong một phần: ghi vào lượt, bỏ ô trống cũ, lần sau vào thì đứng ở phần chưa xong kế tiếp.
+  const did = () => {
+    if (!R.z.includes(page)) R.z.push(page); delete R.w[page];
+    const left = [...Array(pages).keys()].map(i => (page + 1 + i) % pages).find(i => !R.z.includes(i)); if (left !== undefined) R.p = left; store();
+    $('.tien i').style.width = R.z.length / pages * 100 + '%'; $('.tien p').textContent = count(); return left;
+  };
+  $('#p').innerHTML = `${prog(R.z.length, pages, count())}<div class="scr pg">${gapsHtml(c, bl)}</div>${lv === 'de' ? '<div class="chips" id="cp"></div>' : '<div class="row acts"><button class="main" id="ck">Kiểm tra</button><button id="nw">Đổi ô trống</button></div>'}`;
+  const turn = d => { R.p = page + d; blanks(); };
+  onReset(pages, () => { S.r2[lv + c] = { p: 0, z: [], w: {} }; blanks(); });
   const pg = pager($('.pg'), { label: `Câu ${vs[0]}-${vs.at(-1)}`, prev: page && (() => turn(-1)), next: page < pages - 1 && (() => turn(1)) });
-  const gs = $$('.gap');
+  const gs = $$('.gap'); gs.forEach(g => { const [t, ok] = W.a[g.id] || []; if (t) g.value = t; if (ok) { g.classList.add('ok'); g.readOnly = true; } });
   if (lv === 'de') { const other = shuffle(vs.flatMap(n => words(VS(c)[n - 1])).map(w => w.w).filter(w => w && !gs.some(g => fits(g, w)))).slice(0, 2); return tray(gs, $('#cp'), other, 6, pg, () => {
-    const had = easyOk(c), z = (S.z2 ||= {})[c] ||= []; if (!z.includes(page)) z.push(page); save();
-    const left = [...Array(pages).keys()].map(i => (page + 1 + i) % pages).find(i => !z.includes(i)), to = left ?? (page + 1) % pages;
-    $('#cp').innerHTML = `<b class="fix">Đúng hết rồi! Xong ${z.length}/${pages} phần.</b>${left === undefined ? '' : '<button class="main" id="tg">Phần tiếp</button>'}`; if ($('#tg')) $('#tg').onclick = () => { page = to; blanks(); };
+    const had = easyOk(c), z = (S.z2 ||= {})[c] ||= []; if (!z.includes(page)) z.push(page); save(); const left = did();
+    $('#cp').innerHTML = `<b class="fix">Đúng hết rồi! Xong ${R.z.length}/${pages} phần.</b>${left === undefined ? '' : '<button class="main" id="tg">Phần tiếp</button>'}`; if ($('#tg')) $('#tg').onclick = blanks;
     if (had || !easyOk(c)) return;
-    const n = easyAll(), nk = after(c, easyOk), go = n === N ? () => goL2('tb') : () => { S.ch = nk; page = 0; save(); blanks(); };
+    const n = easyAll(), nk = after(c, easyOk), go = n === N ? () => goL2('tb') : () => { S.ch = nk; save(); blanks(); };
     if (n === N) { $('#l2').outerHTML = levels('l2', 'de', shut2()); onSeg('l2', goL2); }
     const e = pop(n === N ? 'Xong mức Dễ' : `Xong Khải ${c}`, `<p>${n === N ? `Đã xong cả ${N} khải. Mức Trung bình đã mở!` : `Mức Dễ đã xong ${n}/${N} khải. Đủ ${N} khải thì mở Trung bình.`}</p>`, `<button class="main" id="tb2">${n === N ? 'Sang Trung bình' : `Sang Khải ${nk}`}</button><button class="ghost" id="ls">Ở lại</button>`, 'dau');
     $('#ls').onclick = e.shut; $('#tb2').onclick = go;
-  }); }
-  $('#nw').onclick = blanks;
-  typed(gs, pg, () => toast('Đúng hết rồi!'));
+  }, keep); }
+  $('#nw').onclick = () => { delete R.w[page]; R.p = page; blanks(); };
+  typed(gs, pg, () => { const left = did(); toast(`Đúng hết rồi! Xong ${R.z.length}/${pages} phần.`); if (left !== undefined) { const b = $('#ck'); b.textContent = 'Phần tiếp'; b.disabled = false; b.onclick = blanks; } }, keep);
 }
 // Tự gõ vào ô trống (Trung bình, Khó): Enter để chấm từng ô, nút Kiểm tra (#ck) chấm hết, còn sai mới cho xem đáp án.
-function typed(gs, pg, done) {
-  gs.forEach((g, i) => { g.oninput = () => g.classList.remove('no'); g.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || !g.value.trim()) return; if (right(g)) { g.classList.add('ok'); g.readOnly = true; if (gs.every(x => x.readOnly)) done(); else gs.find((x, k) => k > i && !x.readOnly)?.focus(); } else { g.classList.add('no'); g.select(); } }; });
+function typed(gs, pg, done, keep) {
+  const ok = g => { g.classList.add('ok'); g.readOnly = true; keep?.(g); };
+  gs.forEach((g, i) => { g.oninput = () => { g.classList.remove('no'); keep?.(g); }; g.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || !g.value.trim()) return; if (right(g)) { ok(g); if (gs.every(x => x.readOnly)) done(); else gs.find((x, k) => k > i && !x.readOnly)?.focus(); } else { g.classList.add('no'); g.select(); } }; });
   $('#ck').onclick = () => {
-    let bad = 0; gs.forEach(g => { if (g.readOnly) return; if (right(g)) { g.classList.add('ok'); g.readOnly = true; } else { bad++; g.classList.add('no'); } });
+    let bad = 0; gs.forEach(g => { if (g.readOnly) return; if (right(g)) ok(g); else { bad++; g.classList.add('no'); } });
     if (!bad) return done();
     $('#ck').textContent = 'Xem đáp án'; $('#ck').onclick = () => { gs.filter(g => !g.readOnly).forEach(g => { g.readOnly = true; reveal(g); }); $('#ck').disabled = true; pg.draw(); }; toast(`Còn ${bad} ô chưa đúng.`);
     gs.forEach(g => g.addEventListener('input', () => { if ($('#ck').textContent === 'Xem đáp án') { $('#ck').textContent = 'Kiểm tra'; $('#ck').onclick = check; } }, { once: true }));
@@ -384,7 +411,7 @@ function f2exam(V, lv) {
   $('#go').onclick = () => {
     let n = 0; gs.forEach(g => { const ok = right(g); n += ok; g.readOnly = true; g.classList.add(ok ? 'ok' : 'no'); if (!ok) reveal(g); });
     const p = Math.floor(n / gs.length * 100), was = done2(); S.e2[c] = Math.max(S.e2[c] || 0, p); if (lv === 'kho') (S.h2 ||= {})[c] = Math.max(S.h2[c] || 0, p); delete S.d2[key]; $('.exam').classList.remove('exam'); save(); locks();
-    if (was < N && done2() === N) $('#l2 [data-v=kho]').outerHTML = '<button data-v="kho" aria-pressed="false">Khó</button>', $('#l2 [data-v=kho]').onclick = () => { S.l2 = 'kho'; page = 0; save(); blanks(); };
+    if (was < N && done2() === N) $('#l2 [data-v=kho]').outerHTML = '<button data-v="kho" aria-pressed="false">Khó</button>', $('#l2 [data-v=kho]').onclick = () => { S.l2 = 'kho'; save(); blanks(); };
     pg.draw(); const up = p >= PASS2 && c < N, on = () => { if (up) S.ch++; save(); blanks(); }, tx = up ? `Sang đoạn ${c + 1}` : 'Thi lại';
     $('#go').textContent = tx; $('#go').onclick = on;
     if (!finish()) { pop(`${p >= PASS2 ? 'Đạt' : 'Chưa đạt'}: ${p}%`, `<p>Đúng ${n}/${gs.length} ô. ${p < PASS2 ? `Cần từ ${PASS2}%, luyện thêm rồi thi lại nhé.` : was < N && done2() === N ? 'Đã đạt đủ 22 khải. Mức Khó và đợt 3 đã mở!' : ''}</p>`, `<button class="main" id="on">${tx}</button><button class="ghost" id="xl">Xem ${p === 100 ? 'lại bài' : 'đáp án'}</button>`, p >= PASS2 ? 'dau' : 'on'); $('#xl').onclick = $('.sheet').shut; $('#on').onclick = on; }
@@ -564,13 +591,14 @@ function chat() {
 // Nút Sa-tan nổi trên mọi trang: kéo đi đâu cũng được (hoặc phím mũi tên), nhớ chỗ theo tỉ lệ khung. Chạm thì mở khung hỏi.
 const bot = document.getElementById('bot'), phone = document.getElementById('phone'), BKEY = KEY + '-bot';
 let spot = get(BKEY);
-const place = () => { if (!spot) return; bot.style.right = 'auto'; bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px'; aim(); };
+const place = () => { if (!spot) return; bot.style.right = 'auto'; bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px';
+  if (bot.offsetWidth && spot.y * (phone.clientHeight - bot.offsetHeight) < 50) bot.style.left = Math.min(parseFloat(bot.style.left), phone.clientWidth - 52 - bot.offsetWidth) + 'px'; aim(); }; // không che nút Cài đặt ở góc phải trên
 const moveBot = (x, y) => { const w = phone.clientWidth - bot.offsetWidth, h = phone.clientHeight - bot.offsetHeight, lim = v => Math.max(0, Math.min(1, v)); spot = { x: lim(x / w), y: lim(y / h) }; place(); };
 // Cứ 45 giây Sa-tan tự trượt một đoạn dọc mép trái hoặc phải (mép đang gần nhất), không ra giữa màn hình, không đè lên nút bấm; hết chỗ trống thì đứng yên. Chỗ tự bay tới không lưu, chỉ lưu chỗ người dùng kéo.
 let fly = 0; const roam = () => { clearInterval(fly); fly = setInterval(hop, 45000); };
 const quiet = () => uid === null || document.hidden || !bot.offsetWidth || bot.matches('.keo') || $('.sheet') || document.activeElement?.matches('input:not([type=checkbox]),textarea'); // đang gõ, đang mở hộp hay đang thi thì im
 function hop() {
-  if (quiet() || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (S.still || quiet() || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const o = phone.getBoundingClientRect(), w = bot.offsetWidth, x0 = bot.offsetLeft, y0 = bot.offsetTop, X = phone.clientWidth - w, Y = phone.clientHeight - w;
   const hard = [...phone.querySelectorAll('button:not(#bot,#tip),a,input,textarea,label')].map(e => e.getBoundingClientRect()).filter(r => r.width);
   const cost = (x, y) => hard.reduce((n, r) => n + Math.max(0, Math.min(x + w, r.right - o.left - phone.clientLeft) - Math.max(x, r.left - o.left - phone.clientLeft)) * Math.max(0, Math.min(y + w, r.bottom - o.top - phone.clientTop) - Math.max(y, r.top - o.top - phone.clientTop)), 0);
@@ -580,6 +608,11 @@ function hop() {
   const end = performance.now() + 1300, follow = () => { aim(); if (bot.matches('.bay')) performance.now() < end ? requestAnimationFrame(follow) : bot.classList.remove('bay'); }; follow(); // bong bóng bay theo
 }
 roam();
+// Cài đặt, lưu riêng theo từng tên: S.still = bot đứng yên (vẫn kéo tay được), S.mute = bot không cà khịa (vẫn hỏi được).
+document.getElementById('cog').onclick = () => {
+  const e = pop('Cài đặt', `<div class="cd"><label class="ck"><input type="checkbox" id="c1" ${S.still ? 'checked' : ''}><span>Bot đứng yên</span></label><label class="ck"><input type="checkbox" id="c2" ${S.mute ? 'checked' : ''}><span>Tắt bot cà khịa</span></label></div>`, '<button class="main" id="cx">Xong</button>', 'cai');
+  $('#c1').onchange = x => { S.still = x.target.checked; store(); }; $('#c2').onchange = x => { S.mute = x.target.checked; store(); if (S.mute) hush(); }; $('#cx').onclick = e.shut;
+};
 bot.hidden = !online(); {
   let from = null, moved = false;
   bot.addEventListener('pointerdown', x => { if (x.button) return; if (bot.matches('.bay')) { const l = bot.offsetLeft, t = bot.offsetTop; bot.classList.remove('bay'); moveBot(l, t); } from = { x: x.clientX, y: x.clientY, l: bot.offsetLeft, t: bot.offsetTop }; moved = false; bot.setPointerCapture(x.pointerId); });
@@ -666,7 +699,7 @@ function aim() { // đặt bong bóng dưới nút, nút ở nửa dưới thì 
   e.style.setProperty('--ax', Math.max(18, Math.min(e.offsetWidth - 18, c - l)) + 'px');
 }
 function tease(t) {
-  if (quiet()) return;
+  if (S.mute || quiet()) return;
   while (!t) { if (!lines.length) lines = shuffle(MIA); t = lines.pop()(); }
   hush(); const e = document.createElement('div'); e.id = 'tip'; e.setAttribute('aria-hidden', 'true'); e.textContent = t; bot.after(e); aim();
   tipOff = setTimeout(hush, 8000);
@@ -680,7 +713,7 @@ const startReview = () => { review = due(); if (!review.length) { review = null;
 function route() {
   if (uid === null) return gate();
   const h = location.hash.slice(1); self.speechSynthesis?.cancel(); if (h !== 'on-lai') review = null; opened = ''; if (h === 'thuoc-long') { show = 'doc'; if (!done3()) S.ch = S.vs = 1; }
-  locks(); (shut(h) ? locked : { 'tieu-de': titles, 'dien-cho': blanks, 'thuoc-long': verses, 'on-lai': startReview, doc: read }[h] || home)(); document.getElementById('tt').textContent = NAMES[h] || 'Trang đầu'; document.getElementById('phone').dataset.view = NAMES[h] ? h : 'dau';
+  locks(); (shut(h) ? locked : { 'tieu-de': titles, 'dien-cho': () => { if (S.c2) S.ch = S.c2; blanks(); }, 'thuoc-long': verses, 'on-lai': startReview, doc: read }[h] || home)(); document.getElementById('tt').textContent = NAMES[h] || 'Trang đầu'; document.getElementById('phone').dataset.view = NAMES[h] ? h : 'dau';
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); hint();
 }
 // Bàn phím điện thoại mở ra thì khung co lại theo phần còn nhìn thấy.
