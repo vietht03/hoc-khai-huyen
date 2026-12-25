@@ -13,6 +13,16 @@ let S = fresh();
 // Mỗi người một bản riêng trên máy. P = {cur: người đang học, list: [{id, name}]}; id '0' dùng lại khóa cũ nên tiến độ trước đây còn nguyên.
 const PKEY = KEY + '-nguoi', keyOf = id => id === '0' ? KEY : `${KEY}:${id}`, GKEY = () => keyOf(uid) + '-to';
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, o) => { try { o ? localStorage.setItem(k, JSON.stringify(o)) : localStorage.removeItem(k); } catch {} };
+// Xóa sạch dữ liệu cũ của trang này, mỗi máy đúng một lần: ai cũng nhập tên và học lại từ đầu. Muốn xóa lần nữa thì đổi ngày XOA.
+// Trước khi xóa cất một bản vào khóa xoa-khai-huyen-cu trên chính máy đó; cất không được thì không xóa.
+const XOA = '2026-12-26';
+try {
+  if (localStorage.getItem('xoa-khai-huyen') !== XOA) {
+    const cu = Object.keys(localStorage).filter(k => k.startsWith(KEY));
+    if (cu.length) localStorage.setItem('xoa-khai-huyen-cu', JSON.stringify(Object.fromEntries(cu.map(k => [k, localStorage.getItem(k)]))));
+    cu.forEach(k => localStorage.removeItem(k)); localStorage.setItem('xoa-khai-huyen', XOA);
+  }
+} catch {}
 let uid = null, P = { cur: null, list: [] };
 const people = () => { const o = get(PKEY); if (Array.isArray(o?.list)) P = o; return P; }; // đọc lại vì có thể đang mở nhiều thẻ
 const saveP = o => put(PKEY, P = o);
