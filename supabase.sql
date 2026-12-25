@@ -173,3 +173,26 @@ revoke execute on function public.to_create(text, text), public.to_join(text, te
 grant execute on function public.to_create(text, text), public.to_join(text, text, text), public.to_pull(text), public.to_push(text, jsonb),
   public.to_leave(text), public.to_lead(text, text, bigint, text) to anon;
 notify pgrst, 'reload schema';
+
+-- Bot Khó Tính: đếm lượt hỏi để không ai dùng hết lượt Gemini (60 lượt mỗi giờ cho một mạng, 1000 lượt mỗi ngày cho cả web).
+create table if not exists public.kh_bot_hits (
+  bucket text primary key,
+  n int not null default 0,
+  at timestamptz not null default now()
+);
+alter table public.kh_bot_hits enable row level security;
+revoke all on public.kh_bot_hits from public, anon, authenticated;
+create or replace function public.kh_bot_hit(p_ip text) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare a int; b int;
+begin
+  delete from public.kh_bot_hits where at < now() - interval '2 days';
+  insert into public.kh_bot_hits (bucket, n) values ('ip ' || to_char(now(), 'YYYYMMDDHH24') || ' ' || public.kh_hash(to_char(now(), 'YYYYMMDD') || coalesce(p_ip, '')), 1)
+    on conflict (bucket) do update set n = public.kh_bot_hits.n + 1 returning n into a;
+  if a > 60 then return false; end if;
+  insert into public.kh_bot_hits (bucket, n) values ('ngay ' || to_char(now(), 'YYYYMMDD'), 1)
+    on conflict (bucket) do update set n = public.kh_bot_hits.n + 1 returning n into b;
+  return b <= 1000;
+end $$;
+revoke execute on function public.kh_bot_hit(text) from public, anon, authenticated;
+grant execute on function public.kh_bot_hit(text) to service_role;

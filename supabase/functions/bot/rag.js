@@ -1,0 +1,26 @@
+// Tìm câu Kinh Thánh liên quan: bắt "khải 12", "đoạn 5 câu 2", "12:3" trước, sau đó chấm điểm BM25 trên từ đơn và cặp từ.
+const flat = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+const SO = 'không một hai ba bốn năm sáu bảy tám chín mười'.split(' ');
+const norm = s => s.normalize('NFC').toLowerCase().replace(/nầy/g, 'này');
+const so = s => s.replace(/(?<![\d:])(\d{1,2})(?![\d:])/g, (m, d) => SO[+d] || m); // 7 ngôi sao = bảy ngôi sao
+const STOP = new Set('là gì của và có không cho tôi mình bạn thì mà ở ai nào sao như thế này được các những một trong với hãy đi vậy à nhé câu đoạn khải huyền chương nói về bot ơi hỏi biết ra đến người la gi cua va co khong toi minh ban thi ma nao nhu the nay duoc cac nhung mot voi hay di cau doan khai huyen chuong noi ve hoi biet nguoi'.split(' '));
+const grams = s => { const w = s.match(/[\p{L}\p{N}]+/gu) || [], a = w.filter(x => !STOP.has(x)); for (let i = 1; i < w.length; i++) if (!STOP.has(w[i]) && !STOP.has(w[i - 1])) a.push(w[i - 1] + ' ' + w[i]); return a; };
+export function makeSearch(BOOK) {
+  const V = BOOK.flatMap((b, i) => b.v.map((t, j) => ({ c: i + 1, n: j + 1, t })));
+  const index = f => { const df = new Map(), docs = V.map(v => { const tf = new Map(), g = grams(f(norm(v.t))); g.forEach(x => tf.set(x, (tf.get(x) || 0) + 1)); tf.forEach((_, x) => df.set(x, (df.get(x) || 0) + 1)); return { tf, len: g.length }; }); return { df, docs, avg: docs.reduce((a, d) => a + d.len, 0) / docs.length }; };
+  const toned = index(s => s), plain = index(flat);
+  const bm = (q, max) => {
+    const raw = norm(q), bare = flat(raw) === raw, lq = bare ? flat(so(raw)) : so(raw), ix = bare ? plain : toned, qs = [...new Set(grams(lq))];
+    return V.map((v, i) => { const d = ix.docs[i]; let s = 0; for (const x of qs) { const f = d.tf.get(x); if (!f) continue; const k = ix.df.get(x); s += Math.log(1 + (V.length - k + .5) / (k + .5)) * f * 2.2 / (f + 1.2 * (.25 + .75 * d.len / ix.avg)) * (x.includes(' ') ? 1.5 : 1); } return { v, s }; })
+      .filter(x => x.s > 1.5).sort((a, b) => b.s - a.s).slice(0, max).map(x => x.v);
+  };
+  const refs = q => {
+    const out = [], s = flat(norm(q)), add = (c, a, b) => { c = +c; if (!BOOK[c - 1]) return; const all = !a; a = +a || 1; b = Math.min(+b || (all ? 999 : a), a + 29); V.forEach(v => v.c === c && v.n >= a && v.n <= b && out.push(v)); };
+    for (const m of s.matchAll(/(?:khai(?: huyen| thi)?|doan|chuong)\s*(?:thu\s*)?(\d{1,2})(?!\d)(?:\s*(?::|,?\s*cau)\s*(\d{1,2})(?:\s*(?:-|den)\s*(\d{1,2}))?)?/g)) add(m[1], m[2], m[3]);
+    for (const m of s.matchAll(/(?<![\d:])(\d{1,2}):(\d{1,2})(?:-(\d{1,2}))?/g)) add(m[1], m[2], m[3]);
+    return out;
+  };
+  // q: câu hỏi; prev: câu hỏi trước, dùng khi câu này ngắn hoặc không tự tìm ra gì.
+  return (q, prev = '') => { let r = refs(q), b = bm(q, r.length ? 3 : 8); if (!r.length && prev && (b.length < 2 || q.split(/\s+/).length < 7)) { r = refs(prev); b = [...b, ...bm(prev, 4)]; }
+    return [...new Set([...r.slice(0, 32), ...b])]; };
+}

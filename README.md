@@ -18,3 +18,11 @@ Mặc định tiến độ chỉ lưu trên máy. Muốn dùng chung qua Supabas
 1. Tạo dự án trên supabase.com, mở SQL Editor, dán cả `supabase.sql` rồi nhấn Run.
 2. Điền địa chỉ dự án và khóa công khai (publishable hoặc anon) vào `config.js`. Không bao giờ dùng khóa secret hay service_role.
 3. Mở web, vào Sách sự sống > Tổ của tôi > Lập tổ mới, rồi gửi mã tổ cho mọi người.
+
+## Bot Khó Tính (tùy chọn)
+
+Nút robot trên web gọi hàm `supabase/functions/bot`. Hàm này tìm câu liên quan trong `data.js` (`rag.js`), kèm tài liệu các nút (`docs.js`) rồi hỏi Gemini. Tính cách bot nằm ở `PERSONA` trong `index.ts`.
+
+- Khóa Gemini chỉ đặt trong Supabase: `supabase secrets set GEMINI_API_KEY=...`. Không ghi vào mã nguồn.
+- Sửa tiêu đề, nút hay tính cách bot xong thì chạy `./deploy-bot.sh`.
+- Giới hạn lượt hỏi nằm trong hàm `kh_bot_hit` ở `supabase.sql`.
