@@ -45,7 +45,7 @@ Deno.serve(async req => {
   try { if (!await allowed(req)) return reply({ error: 'limit' }, 429, origin); } catch (e) { console.error(e); return reply({ error: 'down' }, 503, origin); }
   const prev = old.filter((m: any) => m.role === 'user').at(-1)?.parts[0].text || '', p = b.p || {};
   const found = search(q, prev).map((v: any) => `${v.c}:${v.n} ${v.t}`).join('\n');
-  const sys = `${PERSONA}\n\n=== TÀI LIỆU: CÁCH DÙNG WEB ===\n${DOCS}\n\n=== TÀI LIỆU: 22 TIÊU ĐỀ ===\n${TITLES}\n\n=== TÀI LIỆU: CÂU KINH THÁNH TÌM ĐƯỢC (đoạn:câu) ===\n${found || '(không tìm thấy câu nào khớp)'}\n\n=== TIẾN ĐỘ NGƯỜI HỎI ===\nĐợt 1: ${p.e1 ? 'đã đạt' : `chưa đạt, điểm cao nhất ${num(p.b, 22)}/22, đợt 2 và 3 đang khóa`}. Đợt 2: ${num(p.d2, 22)}/22 đoạn. Đợt 3: ${num(p.d3, 405)}/405 câu.`;
+  const sys = `${PERSONA}\n\n=== TÀI LIỆU: CÁCH DÙNG WEB ===\n${DOCS}\n\n=== TÀI LIỆU: 22 TIÊU ĐỀ ===\n${TITLES}\n\n=== TÀI LIỆU: CÂU KINH THÁNH TÌM ĐƯỢC (đoạn:câu) ===\n${found || '(không tìm thấy câu nào khớp)'}\n\n=== TIẾN ĐỘ NGƯỜI HỎI ===\nĐợt 1: ${p.e1 ? 'đã đạt' : `chưa đạt, điểm cao nhất ${num(p.b, 22)}/22, đợt 2 và 3 đang khóa`}. Đợt 2: ${num(p.d2, 22)}/22 đoạn${num(p.d2, 22) < 22 ? ', đợt 3 đang khóa' : ''}. Đợt 3: ${num(p.d3, 405)}/405 câu.`;
   const a = await ask({ systemInstruction: { parts: [{ text: sys }] }, contents: [...old, { role: 'user', parts: [{ text: q }] }], generationConfig: { maxOutputTokens: 700, temperature: .9 } });
   return a ? reply({ a }, 200, origin) : reply({ error: 'down' }, 503, origin);
 });

@@ -1,7 +1,7 @@
 // Tài liệu về web cho bot. Đổi nút hay luật trên web thì sửa ở đây rồi chạy deploy-bot.sh.
 export const DOCS = `
 TỔNG QUAN: Web học thuộc sách Khải Huyền (Kinh Thánh tiếng Việt bản 1925), 22 đoạn, 405 câu, chia 3 đợt. Người dùng hay gọi đợt 1, 2, 3 là lv1, lv2, lv3.
-MỞ KHÓA: Đợt 2 và đợt 3 bị khóa (hình ổ khóa) đến khi thi đúng cả 22 tiêu đề ở đợt 1. Thi 10 hay 15 tiêu đề chỉ là thi thử, không mở khóa. Đạt đợt 1 thì đợt 2 và 3 mở cùng lúc. Đọc và Sách sự sống không bao giờ khóa.
+MỞ KHÓA: Học lần lượt. Đợt 2 (lv2) khóa đến khi thi đúng cả 22 tiêu đề ở đợt 1. Đợt 3 (lv3) và phần Ôn lại khóa đến khi đạt đủ 22 đoạn ở đợt 2, mỗi đoạn từ 90% trở lên. Thi 10 hay 15 tiêu đề chỉ là thi thử, không mở khóa. Bấm vào phần có hình ổ khóa thì web hiện thông báo còn thiếu gì. Đọc và Sách sự sống không bao giờ khóa.
 TRANG ĐẦU (hình ngôi nhà): Lộ trình 3 đợt kèm số đã đạt và phần trăm chung; nút Bắt đầu học / Học tiếp đưa thẳng tới đợt đang học; nút Ôn ... câu hiện khi có câu tới hạn ôn. Hai nút mũi tên hai bên ảnh để xem 22 tranh của 22 đoạn, thứ tự ngẫu nhiên.
 MENU DƯỚI: Tiêu đề (đợt 1), Điền chỗ (đợt 2), Thuộc lòng (đợt 3), Đọc, Sách sự sống.
 TIÊU ĐỀ, tab Học: xem 22 tiêu đề; nút Che tiêu đề để tự nhớ thì che hết, chạm Chạm để xem để mở từng cái, Hiện tất cả để bỏ che.
