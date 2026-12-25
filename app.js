@@ -176,11 +176,21 @@ function tray(gs, box, extra, max, pg, done) {
 let m1 = 'hoc', covered = false, q1;
 const cnt = () => Math.max(1, Math.min(N, S.n1 || N));
 const pool = () => S.r1 ? shuffle([...Array(N).keys()]).slice(0, cnt()) : [...Array(cnt()).keys()];
+// Đang thi mà rời đi thì phải bỏ bài: hỏi trước, đồng ý mới cho đi.
+const inExam = () => !!S.d1 && Object.values(S.d1.a).some(v => v.trim());
+function quit(go) {
+  const end = () => { if (S.d1) { S.d1 = null; save(); } go(); };
+  if (!inExam()) return end();
+  const n = Object.values(S.d1.a).filter(v => v.trim()).length;
+  const e = sheet('Bỏ bài thi?', `<p>Bạn đang làm dở bài thi, đã viết ${n} / ${S.d1.order.length} tiêu đề.</p><p><b>Nếu rời đi, bài này sẽ mất hết</b> và lần sau vào thi phải làm lại từ đầu.</p>`, '<button id="qt">Bỏ bài, rời đi</button><button class="main" id="st">Làm tiếp</button>');
+  $('#st').onclick = e.shut; $('#qt').onclick = () => { e.remove(); end(); }; $('#st').focus();
+}
 function titles() {
+  if (inExam()) m1 = 'thi';
   const n = cnt();
   app.innerHTML = `<div class="wrap"><div class="top">${seg('m1', [['hoc', 'Học'], ['luyen', 'Luyện'], ['thi', 'Thi']], m1)}${m1 === 'hoc' ? `<button class="pick" id="cv">${covered ? 'Hiện tất cả' : 'Che tiêu đề để tự nhớ'}</button>` : `<button class="pick" id="op"><span>${n} tiêu đề, ${S.r1 ? 'ngẫu nhiên' : `đoạn 1 đến ${n}`}</span>${ic('toi', 'down')}</button>`}</div><div id="p" class="body"></div></div>`;
-  onSeg('m1', v => { m1 = v; q1 = null; titles(); });
-  if ($('#op')) $('#op').onclick = options;
+  onSeg('m1', v => { if (v === 'thi' && inExam()) return; quit(() => { m1 = v; q1 = null; titles(); }); });
+  if ($('#op')) $('#op').onclick = () => inExam() ? quit(() => { titles(); options(); }) : options();
   ({ hoc: t1study, luyen: t1quiz, thi: t1exam })[m1]();
 }
 function options() {
@@ -215,7 +225,7 @@ function t1quiz() { // đi hết số tiêu đề đã chọn, câu sai được
 }
 function t1exam() {
   S.d1 ||= { order: pool(), a: {} }; const d = S.d1, M = d.order.length; d.order.sort((a, b) => a - b); // luôn theo thứ tự đoạn, kể cả bài dở của bản cũ
-  $('#p').innerHTML = `<div class="pg"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'}</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><input id="t${i}" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
+  $('#p').innerHTML = `<div class="pg"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'} Rời phần thi là phải làm lại từ đầu.</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><input id="t${i}" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
   const pg = pager($('.pg'));
   d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e); e.oninput = () => { d.a[i] = e.value; save(); }; e.onkeydown = x => { if (x.key === 'Enter' && !x.isComposing) $('#t' + d.order[d.order.indexOf(i) + 1])?.focus(); }; });
   $('#go').onclick = () => {
@@ -474,7 +484,14 @@ const vv = self.visualViewport, size = () => {
   document.documentElement.style.setProperty('--h', h + 'px'); document.body.classList.toggle('kb', h < 480 && !!document.activeElement?.matches('input:not([type=checkbox],[readonly]),textarea')); scrollTo(0, 0);
 };
 (vv || self).addEventListener('resize', size); addEventListener('focusin', size); addEventListener('focusout', () => setTimeout(size)); size();
-addEventListener('hashchange', route); route();
+// Đang thi mà bấm sang trang khác hoặc nút lùi: ở lại trang thi và hỏi trước.
+addEventListener('hashchange', () => {
+  const to = location.hash; if (to === '#tieu-de') return route();
+  if (inExam()) history.pushState(null, '', '#tieu-de');
+  quit(() => { if (location.hash === to) route(); else location.hash = to; });
+});
+if (inExam()) history.replaceState(null, '', '#tieu-de'); // tải lại trang giữa bài thi thì vào thẳng bài đang làm
+route();
 // Mở trang hoặc có mạng lại thì lấy bản mới; chỉ vẽ lại khi không cắt ngang bài đang làm.
 const fetchNew = () => sync().then(ok => { if (ok && !$('.sheet') && ['', '#sach'].includes(location.hash) && !document.activeElement?.matches('input')) route(); });
 addEventListener('online', fetchNew); document.addEventListener('visibilitychange', () => { if (document.hidden ? JSON.stringify(mine()) !== synced : true) fetchNew(); }); fetchNew();
