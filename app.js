@@ -76,10 +76,10 @@ function pager(el, o = {}) {
   const go = (d, edge) => { if (p + d >= 0 && p + d < n) { p += d; draw(); } else if (edge) (d < 0 ? o.prev : o.next)?.(); };
   const see = x => { p = Math.floor((x.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft + 2) / step()); draw(); };
   bp.onclick = () => go(-1, true); bn.onclick = () => go(1, true);
-  el.addEventListener('focusin', e => see(e.target)); el.onscroll = () => { if (Math.abs(el.scrollLeft - p * step()) > 1) el.scrollLeft = p * step(); };
+  el.addEventListener('focusin', e => see(e.target)); el.onscroll = () => { if (el.scrollTop) el.scrollTop = 0; if (Math.abs(el.scrollLeft - p * step()) > 1) el.scrollLeft = p * step(); };
   el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1, o.flow); });
-  el.addEventListener('wheel', e => { const d = e.deltaY || e.deltaX; if (e.ctrlKey || Math.abs(d) < 4 || Date.now() - t0 < 350) return; t0 = Date.now(); go(d > 0 ? 1 : -1, false); }, { passive: true });
+  if (!o.still) el.addEventListener('wheel', e => { const d = e.deltaY || e.deltaX; if (e.ctrlKey || Math.abs(d) < 4 || Date.now() - t0 < 350) return; t0 = Date.now(); go(d > 0 ? 1 : -1, false); }, { passive: true });
   new ResizeObserver(draw).observe(el); document.fonts?.ready.then(draw); draw();
   return { draw, see, get page() { return p; } };
 }
@@ -111,9 +111,9 @@ const noPaste = e => { e.onpaste = e.ondrop = x => { x.preventDefault(); toast('
 function gate() {
   const { list } = people(), old = !list.length && get(KEY), had = old && (old.e1 || old.best1 || old.l1 || [old.z2, old.e2, old.v].some(o => Object.keys(o || {}).length));
   document.getElementById('phone').dataset.view = 'ten';
-  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('ten', 'medal')}<h2>Bạn tên gì?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Nguyễn Văn An"><button class="main">Vào học</button></form>
+  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('ten', 'medal')}<h2>Bạn tên gì?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
   ${had ? '<p class="box soft">Máy này đang có sẵn tiến độ học. Tên nhập lần này sẽ giữ tiến độ đó.</p>' : ''}${list.length ? `<div class="body"><p class="soft">Đã học trên máy này</p><div class="pg">${list.map(x => `<button class="ng" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}</div>`;
-  const inp = $('#gn0'), go = n => { enter(n); if (inExam()) history.replaceState(null, '', '#tieu-de'); route(); toast(`Chào ${S.name}!`); fetchNew(); };
+  const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); route(); toast(`Chào ${S.name}!`); fetchNew(); };
   $('form').onsubmit = x => { x.preventDefault(); const n = tidy(inp.value); if (!n) return inp.focus(), toast('Ghi tên bạn trước nhé.'); inp.blur(); go(n); };
   $$('.ng').forEach(b => b.onclick = () => go(list.find(x => x.id === b.dataset.id).name));
   if (list.length) pager($('.pg')); if (matchMedia('(hover:hover)').matches) inp.focus();
@@ -143,13 +143,16 @@ function locked() {
   const [lv, to, got] = todo();
   app.innerHTML = `<div class="wrap"><div class="body"><div class="box">${ic('khoa', 'medal')}<h2>Phần này đang khóa</h2><p>${rule(location.hash.slice(1))}</p><p class="soft">${got}</p><div class="row"><a class="btn main" href="${to}">Vào học ${lv}</a></div></div></div></div>`;
 }
-// Tranh đầu trang: mở lên là Khải 12 (con rồng và người đàn bà), rồi 21 tranh của các đoạn khác theo thứ tự ngẫu nhiên, hết thì quay vòng. Cứ 7 giây tự sang tranh mới; bấm hay vuốt thì đếm lại từ đầu.
+// Tranh đầu trang: mở lên là Khải 12 (con rồng và người đàn bà), rồi 21 tranh của các đoạn khác theo thứ tự ngẫu nhiên, hết thì quay vòng. Cứ 5 đến 10 giây (ngẫu nhiên) tự sang tranh mới; bấm hay vuốt thì đếm lại từ đầu.
 const deck = [11, ...shuffle([...Array(N).keys()].filter(i => i !== 11))]; let at = 0;
 let slide = 0;
 function hero() {
   const el = $('.hero'), box = $('#ha'), show = () => { const i = deck[at]; box.innerHTML = ART[i](); box.setAttribute('aria-label', `Đoạn ${i + 1}: ${BOOK[i].t}`); };
   const go = d => { at = (at + d + deck.length) % deck.length; show(); box.classList.remove('sang', 'lui'); void box.offsetWidth; box.classList.add(d > 0 ? 'sang' : 'lui'); };
-  const auto = () => { clearInterval(slide); slide = setInterval(() => { if (!el.isConnected) return clearInterval(slide); if (document.hidden || $('.sheet')) return; box.removeAttribute('aria-live'); go(1); }, 7000); };
+  let held = false; // đang chạm giữ vào tranh hoặc nền thì đứng yên, thả tay ra mới đếm lại
+  const auto = () => { clearTimeout(slide); if (!held) slide = setTimeout(() => { if (!el.isConnected) return; if (!document.hidden && !$('.sheet')) { box.removeAttribute('aria-live'); go(1); } auto(); }, 5000 + Math.random() * 5000); };
+  el.addEventListener('pointerdown', x => { if (x.target.closest('button')) return; held = true; clearTimeout(slide);
+    const off = () => { ['pointerup', 'pointercancel'].forEach(t => removeEventListener(t, off)); held = false; if (el.isConnected) auto(); }; ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, off)); });
   const by = d => { box.setAttribute('aria-live', 'polite'); go(d); auto(); };
   let x0, y0; show(); auto(); $('#hl').onclick = () => by(-1); $('#hr').onclick = () => by(1);
   el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -426,7 +429,7 @@ function verses() {
 function read(page = 0) {
   const c = S.ch, b = BOOK[c - 1], go = (v, p) => { S.ch = +v; S.vs = 1; save(); read(p); };
   app.innerHTML = `<div class="wrap"><div class="top">${chBtn()}</div><div class="body"><div class="scr pg read">${b.v.map((v, i) => b.h.filter(h => h[0] === i + 1).map(h => `<h3>${h[1]}</h3>`).join('') + `<p><sup>${i + 1}</sup>${esc(v)}</p>`).join('')}</div></div></div>`;
-  onCh(i => [VS(i).length + ' câu', false], v => go(v)); pager($('.pg'), { page, flow: true, label: `Đoạn ${c}`, prev: c > 1 && (() => go(c - 1, 999)), next: c < N && (() => go(c + 1)) });
+  onCh(i => [VS(i).length + ' câu', false], v => go(v)); pager($('.pg'), { page, flow: true, still: true, label: `Đoạn ${c}`, prev: c > 1 && (() => go(c - 1, 999)), next: c < N && (() => go(c + 1)) }); // still: lăn chuột không lật trang, chỉ nút và vuốt ngang
 }
 
 /* ---------- Xong cả ba đợt, chép kết quả, chuyển máy ---------- */
@@ -548,14 +551,47 @@ function chat() {
   };
   chat.draw = draw; e.querySelector('.say2').onsubmit = x => { x.preventDefault(); go(inp.value); }; draw(); if (matchMedia('(hover:hover)').matches) inp.focus();
 }
-{ const b = document.getElementById('bot'); b.hidden = !online(); b.onclick = () => { if (!$('.exam')) chat(); }; }
-// Khung nhắc trỏ vào nút bot: mỗi người chỉ thấy một lần, chạm đâu cũng tắt, chạm vào khung thì mở bot.
-function hint() {
-  const cur = document.getElementById('tip'), dau = document.getElementById('phone').dataset.view === 'dau'; if (cur && dau) return; cur?.remove(); if (!online() || S.tip || !dau) return;
-  S.tip = 1; store(); const e = document.createElement('button'); e.id = 'tip'; e.textContent = 'Ta biết tất cả'; document.getElementById('bot').after(e);
-  const off = x => { if (x.target === e) return; e.remove(); document.removeEventListener('pointerdown', off); };
-  document.addEventListener('pointerdown', off); e.onclick = () => { e.remove(); document.removeEventListener('pointerdown', off); chat(); };
+// Nút Sa-tan nổi trên mọi trang: kéo đi đâu cũng được (hoặc phím mũi tên), nhớ chỗ theo tỉ lệ khung. Chạm thì mở khung hỏi.
+const bot = document.getElementById('bot'), phone = document.getElementById('phone'), BKEY = KEY + '-bot';
+let spot = get(BKEY);
+const place = () => { if (!spot) return; bot.style.right = 'auto'; bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px'; aim(); };
+const moveBot = (x, y) => { const w = phone.clientWidth - bot.offsetWidth, h = phone.clientHeight - bot.offsetHeight, lim = v => Math.max(0, Math.min(1, v)); spot = { x: lim(x / w), y: lim(y / h) }; place(); };
+bot.hidden = !online(); {
+  let from = null, moved = false;
+  bot.addEventListener('pointerdown', x => { if (x.button) return; from = { x: x.clientX, y: x.clientY, l: bot.offsetLeft, t: bot.offsetTop }; moved = false; bot.setPointerCapture(x.pointerId); });
+  bot.addEventListener('pointermove', x => { if (!from) return; const dx = x.clientX - from.x, dy = x.clientY - from.y; if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved) { moved = true; hush(); bot.classList.add('keo'); } moveBot(from.l + dx, from.t + dy); });
+  const drop = () => { if (from && moved) put(BKEY, spot); from = null; bot.classList.remove('keo'); };
+  bot.addEventListener('pointerup', drop); bot.addEventListener('pointercancel', drop);
+  bot.onclick = () => { if (moved) return moved = false; if (!$('.exam')) { hush(); chat(); } };
+  bot.onkeydown = x => { moved = false; const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[x.key]; if (d) { x.preventDefault(); moveBot(bot.offsetLeft + d[0], bot.offsetTop + d[1]); put(BKEY, spot); } };
+  new ResizeObserver(() => place()).observe(phone);
 }
+// Cứ 15 giây Sa-tan nói mỉa một câu, bong bóng trỏ vào nút. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
+const MIA = [
+  () => 'Ta biết tất cả. Còn ngươi biết mấy đoạn?', () => 'Ta thuộc cả 405 câu. Ngươi thì sao?', () => 'Học đi. Mà thôi, cứ lười tiếp, ta thích.',
+  () => 'Sách bám bụi, điện thoại mòn tay. Đẹp lắm.', () => 'Mai học nhé? Câu ta thích nghe nhất đấy.', () => 'Ngồi nhìn màn hình thì chữ tự vào đầu à?',
+  () => 'Lướt điện thoại tiếp đi, ta không mách đâu.', () => 'Mệt rồi hả? Mới mở lên thôi mà.', () => 'Con Chúa mà để ta thuộc Kinh Thánh hơn?',
+  () => 'Ngươi nghỉ một ngày, ta vui một ngày.', () => 'Buồn ngủ chưa? Ta ru cho.', () => 'Lại hẹn Chúa nhật mới học chứ gì?', () => 'Bí rồi à? Chạm vào ta mà hỏi, ta khinh cho.',
+  () => !S.e1 && `${S.best1 || 0}/${N} tiêu đề. ${(S.best1 || 0) < 5 ? 'Ta đếm bằng một bàn tay còn dư.' : 'Vậy mà cũng khoe.'}`,
+  () => S.e1 && done2() < N && `Điền chỗ mới ${done2()}/${N} đoạn. Chậm vậy ta mừng.`, () => S.e1 && done2() === N && done3() < TOTAL && `${done3()}/${TOTAL} câu. Còn lâu mới bằng ta.`,
+  () => done3() === TOTAL && 'Thuộc hết rồi à? Mai quên ngay ấy mà.', () => S.name && S.name.length < 19 && `${S.name} ơi, bỏ cuộc đi cho khỏe.`];
+let lines = [], tipOff = 0;
+function hush() { clearTimeout(tipOff); document.getElementById('tip')?.remove(); }
+function aim() { // đặt bong bóng dưới nút, nút ở nửa dưới thì đặt lên trên; mũi nhọn luôn chỉ vào giữa nút
+  const e = document.getElementById('tip'); if (!e) return;
+  const c = bot.offsetLeft + bot.offsetWidth / 2, l = Math.max(8, Math.min(phone.clientWidth - e.offsetWidth - 8, c - e.offsetWidth / 2)), up = bot.offsetTop > phone.clientHeight / 2;
+  e.classList.toggle('up', up); e.style.left = l + 'px'; e.style.top = (up ? bot.offsetTop - e.offsetHeight - 12 : bot.offsetTop + bot.offsetHeight + 12) + 'px';
+  e.style.setProperty('--ax', Math.max(18, Math.min(e.offsetWidth - 18, c - l)) + 'px');
+}
+function tease(t) {
+  if (uid === null || document.hidden || !bot.offsetWidth || bot.matches('.keo') || $('.sheet') || document.activeElement?.matches('input:not([type=checkbox]),textarea')) return; // đang gõ, đang mở hộp hay đang thi thì im
+  while (!t) { if (!lines.length) lines = shuffle(MIA); t = lines.pop()(); }
+  hush(); const e = document.createElement('button'); e.id = 'tip'; e.tabIndex = -1; e.setAttribute('aria-hidden', 'true'); e.textContent = t; bot.after(e); aim();
+  e.onclick = () => { hush(); chat(); }; tipOff = setTimeout(hush, 5500);
+}
+document.addEventListener('pointerdown', x => { if (x.target.id !== 'tip') hush(); });
+setInterval(() => tease(), 15000);
+function hint() { hush(); place(); if (S.tip || phone.dataset.view !== 'dau') return; S.tip = 1; store(); tease('Ta biết tất cả'); } // lần đầu vào thì chào ngay
 
 /* ---------- Điều hướng ---------- */
 const NAMES = { 'tieu-de': '22 tiêu đề', 'dien-cho': 'Điền chỗ trống', 'thuoc-long': 'Từng câu từng chữ', 'on-lai': 'Ôn lại', doc: 'Đọc' };
@@ -574,7 +610,8 @@ const vv = self.visualViewport, size = () => {
 (vv || self).addEventListener('resize', size); addEventListener('focusin', size); addEventListener('focusout', () => setTimeout(size)); size();
 // Bấm vào phần đang khóa thì báo ngay tại chỗ, không rời trang (đang thi cũng không mất bài).
 document.addEventListener('click', x => {
-  const h = x.target.closest?.('a[href^="#"]')?.getAttribute('href').slice(1); if (!h || !shut(h)) return;
+  const h = x.target.closest?.('a[href^="#"]')?.getAttribute('href').slice(1); if (!h) return;
+  if (!shut(h)) { if (x.target.closest('nav') && location.hash === '#' + h) { x.preventDefault(); location.hash = ''; } return; } // bấm lại mục đang mở thì về trang đầu
   x.preventDefault(); const [lv, to, got] = todo();
   const e = pop(`${h === 'dien-cho' ? 'Lv2' : 'Lv3'} đang khóa`, `<p>${rule(h)} ${got}</p>`, `<button class="main" id="l1">Vào học ${lv}</button><button class="ghost" id="ls">Để sau</button>`, 'khoa');
   $('#ls').onclick = e.shut; $('#l1').onclick = () => { e.shut(); location.hash = to; };
