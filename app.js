@@ -556,25 +556,50 @@ const bot = document.getElementById('bot'), phone = document.getElementById('pho
 let spot = get(BKEY);
 const place = () => { if (!spot) return; bot.style.right = 'auto'; bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px'; aim(); };
 const moveBot = (x, y) => { const w = phone.clientWidth - bot.offsetWidth, h = phone.clientHeight - bot.offsetHeight, lim = v => Math.max(0, Math.min(1, v)); spot = { x: lim(x / w), y: lim(y / h) }; place(); };
+// Cứ 10 giây Sa-tan tự bay sang chỗ khác một đoạn, chọn chỗ ít đè lên nút bấm nhất. Chỗ tự bay tới không lưu, chỉ lưu chỗ người dùng kéo.
+let fly = 0; const roam = () => { clearInterval(fly); fly = setInterval(hop, 10000); };
+const quiet = () => uid === null || document.hidden || !bot.offsetWidth || bot.matches('.keo') || $('.sheet') || document.activeElement?.matches('input:not([type=checkbox]),textarea'); // đang gõ, đang mở hộp hay đang thi thì im
+function hop() {
+  if (quiet() || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const o = phone.getBoundingClientRect(), w = bot.offsetWidth, x0 = bot.offsetLeft, y0 = bot.offsetTop, X = phone.clientWidth - w, Y = phone.clientHeight - w;
+  const hard = [...phone.querySelectorAll('button:not(#bot,#tip),a,input,textarea,label')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+  const cost = (x, y) => hard.reduce((n, r) => n + Math.max(0, Math.min(x + w, r.right - o.left - phone.clientLeft) - Math.max(x, r.left - o.left - phone.clientLeft)) * Math.max(0, Math.min(y + w, r.bottom - o.top - phone.clientTop) - Math.max(y, r.top - o.top - phone.clientTop)), 0);
+  let best = null;
+  for (let i = 0; i < 60; i++) { const a = Math.random() * 2 * Math.PI, d = 90 + Math.random() * 130, x = x0 + Math.cos(a) * d, y = y0 + Math.sin(a) * d; if (x < 4 || y < 4 || x > X - 4 || y > Y - 4) continue; const c = cost(x, y); if (!best || c < best.c) best = { x, y, c }; if (!c) break; }
+  if (!best) return;
+  bot.style.right = 'auto'; bot.style.left = x0 + 'px'; bot.style.top = y0 + 'px'; void bot.offsetWidth; bot.classList.add('bay'); moveBot(best.x, best.y);
+  const end = performance.now() + 1300, follow = () => { aim(); if (bot.matches('.bay')) performance.now() < end ? requestAnimationFrame(follow) : bot.classList.remove('bay'); }; follow(); // bong bóng bay theo
+}
+roam();
 bot.hidden = !online(); {
   let from = null, moved = false;
-  bot.addEventListener('pointerdown', x => { if (x.button) return; from = { x: x.clientX, y: x.clientY, l: bot.offsetLeft, t: bot.offsetTop }; moved = false; bot.setPointerCapture(x.pointerId); });
+  bot.addEventListener('pointerdown', x => { if (x.button) return; if (bot.matches('.bay')) { const l = bot.offsetLeft, t = bot.offsetTop; bot.classList.remove('bay'); moveBot(l, t); } from = { x: x.clientX, y: x.clientY, l: bot.offsetLeft, t: bot.offsetTop }; moved = false; bot.setPointerCapture(x.pointerId); });
   bot.addEventListener('pointermove', x => { if (!from) return; const dx = x.clientX - from.x, dy = x.clientY - from.y; if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved) { moved = true; hush(); bot.classList.add('keo'); } moveBot(from.l + dx, from.t + dy); });
-  const drop = () => { if (from && moved) put(BKEY, spot); from = null; bot.classList.remove('keo'); };
+  const drop = () => { if (from && moved) { put(BKEY, spot); roam(); } from = null; bot.classList.remove('keo'); };
   bot.addEventListener('pointerup', drop); bot.addEventListener('pointercancel', drop);
   bot.onclick = () => { if (moved) return moved = false; if (!$('.exam')) { hush(); chat(); } };
   bot.onkeydown = x => { moved = false; const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[x.key]; if (d) { x.preventDefault(); moveBot(bot.offsetLeft + d[0], bot.offsetTop + d[1]); put(BKEY, spot); } };
   new ResizeObserver(() => place()).observe(phone);
 }
-// Cứ 15 giây Sa-tan nói mỉa một câu, bong bóng trỏ vào nút. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
-const MIA = [
-  () => 'Ta biết tất cả. Còn ngươi biết mấy đoạn?', () => 'Ta thuộc cả 405 câu. Ngươi thì sao?', () => 'Học đi. Mà thôi, cứ lười tiếp, ta thích.',
-  () => 'Sách bám bụi, điện thoại mòn tay. Đẹp lắm.', () => 'Mai học nhé? Câu ta thích nghe nhất đấy.', () => 'Ngồi nhìn màn hình thì chữ tự vào đầu à?',
-  () => 'Lướt điện thoại tiếp đi, ta không mách đâu.', () => 'Mệt rồi hả? Mới mở lên thôi mà.', () => 'Con Chúa mà để ta thuộc Kinh Thánh hơn?',
-  () => 'Ngươi nghỉ một ngày, ta vui một ngày.', () => 'Buồn ngủ chưa? Ta ru cho.', () => 'Lại hẹn Chúa nhật mới học chứ gì?', () => 'Bí rồi à? Chạm vào ta mà hỏi, ta khinh cho.',
-  () => !S.e1 && `${S.best1 || 0}/${N} tiêu đề. ${(S.best1 || 0) < 5 ? 'Ta đếm bằng một bàn tay còn dư.' : 'Vậy mà cũng khoe.'}`,
-  () => S.e1 && done2() < N && `Điền chỗ mới ${done2()}/${N} đoạn. Chậm vậy ta mừng.`, () => S.e1 && done2() === N && done3() < TOTAL && `${done3()}/${TOTAL} câu. Còn lâu mới bằng ta.`,
-  () => done3() === TOTAL && 'Thuộc hết rồi à? Mai quên ngay ấy mà.', () => S.name && S.name.length < 19 && `${S.name} ơi, bỏ cuộc đi cho khỏe.`];
+// Cứ 20 giây Sa-tan nói mỉa một câu, bong bóng trỏ vào nút. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
+const MIA = [ // giọng chung: ngươi lười thì Satan mừng, còn Cha trên trời thì không
+  () => 'Cứ lười tiếp đi, Satan thích lắm. Còn Cha của ngươi ở trên trời thì không.',
+  () => 'Để mai hãy học nhé? Ta vỗ tay, còn Cha ngươi thì đang chờ.',
+  () => 'Ngươi nghỉ một ngày, ta vui một ngày. Cha ngươi thì không vui đâu.',
+  () => 'Lướt điện thoại tiếp đi, ta không mách Cha ngươi đâu. Mà Ngài thấy rồi.',
+  () => 'Sách bám bụi rồi kìa. Ta thì mừng, còn Cha ngươi thì buồn.',
+  () => 'Ngủ đi, học làm gì. Ta ru cho, còn Cha ngươi thì đang gọi dậy đấy.',
+  () => 'Ta thuộc cả 405 câu. Con của Cha trên trời mà thua ta à?',
+  () => 'Bận lắm hả? Ta thích chữ "bận" của ngươi. Cha ngươi thì nghe mãi rồi.',
+  () => 'Cha ngươi gửi cho cả một quyển sách, mà ngươi chưa đọc. Ta cảm ơn nhé.',
+  () => 'Bỏ cuộc đi, ta mở tiệc ăn mừng. Trên trời thì chẳng ai mừng đâu.',
+  () => 'Ngươi học một câu là ta mất vui cả ngày. Thôi đừng học nhé?',
+  () => 'Chờ Chúa nhật mới mở sách à? Sáu ngày kia ta giữ giùm cho.',
+  () => !S.e1 && `Mới ${S.best1 || 0}/${N} tiêu đề. Ta hài lòng lắm, còn Cha ngươi thì chưa.`,
+  () => S.e1 && done2() < N && `Điền chỗ mới ${done2()}/${N} đoạn. Cứ chậm vậy đi, ta thích lắm.`,
+  () => S.e1 && done2() === N && done3() < TOTAL && `${done3()}/${TOTAL} câu rồi à? Dừng ở đó đi, kẻo Cha ngươi vui mất.`,
+  () => done3() === TOTAL && 'Thuộc hết rồi à? Cha ngươi vui, còn ta thì bực. Quên bớt đi!',
+  () => S.name && S.name.length < 19 && `${S.name} ơi, lười thêm chút nữa đi, Satan thích lắm.`];
 let lines = [], tipOff = 0;
 function hush() { clearTimeout(tipOff); document.getElementById('tip')?.remove(); }
 function aim() { // đặt bong bóng dưới nút, nút ở nửa dưới thì đặt lên trên; mũi nhọn luôn chỉ vào giữa nút
@@ -584,13 +609,13 @@ function aim() { // đặt bong bóng dưới nút, nút ở nửa dưới thì 
   e.style.setProperty('--ax', Math.max(18, Math.min(e.offsetWidth - 18, c - l)) + 'px');
 }
 function tease(t) {
-  if (uid === null || document.hidden || !bot.offsetWidth || bot.matches('.keo') || $('.sheet') || document.activeElement?.matches('input:not([type=checkbox]),textarea')) return; // đang gõ, đang mở hộp hay đang thi thì im
+  if (quiet()) return;
   while (!t) { if (!lines.length) lines = shuffle(MIA); t = lines.pop()(); }
   hush(); const e = document.createElement('button'); e.id = 'tip'; e.tabIndex = -1; e.setAttribute('aria-hidden', 'true'); e.textContent = t; bot.after(e); aim();
-  e.onclick = () => { hush(); chat(); }; tipOff = setTimeout(hush, 5500);
+  e.onclick = () => { hush(); chat(); }; tipOff = setTimeout(hush, 7000);
 }
 document.addEventListener('pointerdown', x => { if (x.target.id !== 'tip') hush(); });
-setInterval(() => tease(), 15000);
+setInterval(() => tease(), 20000);
 function hint() { hush(); place(); if (S.tip || phone.dataset.view !== 'dau') return; S.tip = 1; store(); tease('Ta biết tất cả'); } // lần đầu vào thì chào ngay
 
 /* ---------- Điều hướng ---------- */
@@ -608,6 +633,12 @@ const vv = self.visualViewport, size = () => {
   document.documentElement.style.setProperty('--h', h + 'px'); document.body.classList.toggle('kb', h < 480 && !!document.activeElement?.matches('input:not([type=checkbox],[readonly]),textarea')); scrollTo(0, 0);
 };
 (vv || self).addEventListener('resize', size); addEventListener('focusin', size); addEventListener('focusout', () => setTimeout(size)); size();
+// Điện thoại mở trong trình duyệt: lần chạm đầu thì phủ toàn màn hình để ẩn các thanh của trình duyệt. Tự thoát ra thì thôi, đến lần tải trang sau.
+// iPhone không cho trang web làm việc này, chỉ có cách thêm vào màn hình chính (manifest.webmanifest).
+if (document.fullscreenEnabled && matchMedia('(pointer:coarse)').matches && matchMedia('(display-mode:browser)').matches) {
+  const full = x => { if (x.target.closest?.('input,textarea')) return; document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => document.removeEventListener('click', full, true), () => {}); };
+  document.addEventListener('click', full, true);
+}
 // Bấm vào phần đang khóa thì báo ngay tại chỗ, không rời trang (đang thi cũng không mất bài).
 document.addEventListener('click', x => {
   const h = x.target.closest?.('a[href^="#"]')?.getAttribute('href').slice(1); if (!h) return;
