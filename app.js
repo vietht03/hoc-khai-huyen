@@ -498,7 +498,7 @@ function members(a, r) {
 
 /* ---------- Bot Khó Tính (supabase/functions/bot) ---------- */
 // Nút bot tự ẩn khi đang thi (CSS: #phone:has(.exam)). Cuộc nói chuyện chỉ giữ đến khi tải lại trang.
-const talk = [], BOTERR = { limit: 'Hỏi gì mà lắm thế, đồ lười! Hết lượt rồi, đi mở sách ra đọc đi rồi lát nữa quay lại.', net: 'Mạng nhà ngươi cũng lười y như ngươi. Kiểm tra lại rồi hỏi sau.', down: 'Ta đang bận, không rảnh hầu kẻ lười. Lát nữa hỏi lại.' };
+const talk = [], BOTERR = { limit: 'Hết lượt! Hỏi thì siêng mà học thì lười. Mở sách ra đọc đi, lát nữa hẵng vác mặt lại đây.', net: 'Mạng nhà ngươi cũng lười y như chủ. Sửa mạng đi rồi hãy hỏi.', down: 'Ta đang bận, không rảnh hầu kẻ lười. Lát nữa hỏi lại, trong lúc chờ thì học đi.' };
 let waiting = false;
 function chat() {
   const e = sheet('Bot Khó Tính', '', '', 'chat'), head = e.querySelector('.row'), log = e.querySelector('.pg');
@@ -508,7 +508,7 @@ function chat() {
   const inp = $('#bq'), send = e.querySelector('.say2 button'), hints = e.querySelector('.ask');
   const draw = () => {
     if (!e.isConnected) return;
-    log.innerHTML = [{ t: 'Lại thêm một kẻ lười mò tới. Sách không đọc mà dám nhận mình là con Chúa? Hỏi lẹ đi.' }, ...talk].map(m => `<p class="${m.me ? 'me' : 'it'}">${esc(m.t)}</p>`).join('') + (waiting ? '<p class="it dots" aria-label="Bot đang trả lời"><i></i><i></i><i></i></p>' : '');
+    log.innerHTML = [{ t: 'Lại ngươi à? Sách thì bám bụi, điện thoại thì mòn tay, vậy mà dám nhận mình là con Chúa. Hỏi lẹ, ta không rảnh.' }, ...talk].map(m => `<p class="${m.me ? 'me' : 'it'}">${esc(m.t)}</p>`).join('') + (waiting ? '<p class="it dots" aria-label="Bot đang trả lời"><i></i><i></i><i></i></p>' : '');
     hints.innerHTML = talk.length || waiting ? '' : ['Làm sao mở khóa lv2?', 'Nút Luyện để làm gì?', 'Con rồng có mấy đầu?'].map(t => `<button>${t}</button>`).join('');
     hints.querySelectorAll('button').forEach(b => b.onclick = () => go(b.textContent)); send.disabled = waiting; log.scrollTop = log.scrollHeight;
   };
