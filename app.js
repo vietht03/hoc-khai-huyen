@@ -70,13 +70,16 @@ function pager(el, o = {}) {
   return { draw, see, get page() { return p; } };
 }
 // Tấm phủ kín khung điện thoại, dùng để chọn đoạn, chọn câu và xem kết quả.
-function sheet(title, html, acts = '') {
+// Tấm phủ kín khung cho danh sách dài; pop() là hộp nhỏ giữa màn hình cho thông báo ngắn.
+const pop = (title, html, acts) => sheet(title, html, acts, true);
+function sheet(title, html, acts = '', small = false) {
   $('.sheet')?.remove(); const back = document.activeElement, e = document.createElement('div');
-  e.className = 'sheet'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', title);
+  e.className = small ? 'sheet pop' : 'sheet'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', title);
   e.innerHTML = `<div class="row sp"><h2>${title}</h2><button class="x" aria-label="Đóng">✕</button></div><div class="pg">${html}</div>${acts ? `<div class="row acts">${acts}</div>` : ''}`;
+  if (small) { const c = document.createElement('div'); c.className = 'card'; c.append(...e.childNodes); e.append(c); e.onclick = x => { if (x.target === e) e.shut(); }; }
   app.append(e); e.shut = () => { e.remove(); if (back?.isConnected && back.tagName === 'BUTTON') back.focus(); };
   e.querySelector('.x').onclick = e.shut; e.onkeydown = x => { if (x.key === 'Escape') e.shut(); };
-  pager(e.querySelector('.pg')); e.querySelector('.x').focus(); return e;
+  if (!small) pager(e.querySelector('.pg')); e.querySelector('.x').focus(); return e;
 }
 const chBtn = () => `<button class="pick" id="bc"><span>Đoạn ${S.ch}. ${BOOK[S.ch - 1].t}</span>${ic('toi', 'down')}</button>`;
 const onCh = (info, fn) => $('#bc').onclick = () => { sheet('Chọn đoạn', chapters(S.ch, info)); onSeg('chs', fn); };
@@ -191,7 +194,7 @@ function quit(go) {
   const end = () => { if (S.d1) { S.d1 = null; save(); } go(); };
   if (!inExam()) return end();
   const n = wrote();
-  const e = sheet('Bỏ bài thi?', `<p>Bạn đang làm bài thi, đã viết ${n} / ${S.d1.order.length} tiêu đề.</p><p><b>Nếu rời đi, bài này sẽ mất hết</b> và lần sau vào thi phải làm lại từ đầu.</p>`, '<button id="qt">Bỏ bài, rời đi</button><button class="main" id="st">Làm tiếp</button>');
+  const e = pop('Bỏ bài thi?', `<p>Bạn đang làm bài thi, đã viết ${n} / ${S.d1.order.length} tiêu đề.</p><p><b>Nếu rời đi, bài này sẽ mất hết</b> và lần sau vào thi phải làm lại từ đầu.</p>`, '<button id="qt">Bỏ bài, rời đi</button><button class="main" id="st">Làm tiếp</button>');
   $('#st').onclick = e.shut; $('#qt').onclick = () => { e.remove(); end(); }; $('#st').focus();
 }
 function titles() {
@@ -241,7 +244,7 @@ function t1exam() {
     let n = 0; d.order.forEach(i => { const e = $('#t' + i), ok = loose(e.value) === loose(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (!ok) $('#f' + i).textContent = BOOK[i].t; });
     S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; if (n === N) S.e1 ||= today(); save(); locks();
     pg.draw(); $('#go').textContent = 'Thi lại'; $('#go').onclick = titles;
-    if (!enroll()) { sheet(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Đóng tấm này để xem lại những ô đỏ, rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Tăng thêm số tiêu đề rồi thi tiếp.' : 'Bạn đã qua đợt 1. Đợt 2 và đợt 3 đã mở.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : ''); }
+    if (!enroll()) { pop(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Đóng tấm này để xem lại những ô đỏ, rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Tăng thêm số tiêu đề rồi thi tiếp.' : 'Bạn đã qua đợt 1. Đợt 2 và đợt 3 đã mở.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : ''); }
   };
 }
 
@@ -314,7 +317,7 @@ function f2exam(V, lv) {
     const p = Math.floor(n / gs.length * 100); S.e2[c] = Math.max(S.e2[c] || 0, p); if (lv === 'kho') (S.h2 ||= {})[c] = Math.max(S.h2[c] || 0, p); delete S.d2[key]; save();
     pg.draw(); const up = p >= PASS2 && c < N, on = () => { if (up) S.ch++; save(); blanks(); }, tx = up ? `Sang đoạn ${c + 1}` : 'Thi lại';
     $('#go').textContent = tx; $('#go').onclick = on;
-    if (!enroll()) { sheet(p >= PASS2 ? 'Đạt!' : 'Chưa đạt', `<p class="big">${p}%</p><p>Đúng ${n} / ${gs.length} ô. ${p >= PASS2 ? '' : 'Đóng tấm này để xem đáp án, luyện thêm rồi thi lại nhé.'}</p>`, `<button class="main" id="on">${tx}</button>`); $('#on').onclick = on; }
+    if (!enroll()) { pop(p >= PASS2 ? 'Đạt!' : 'Chưa đạt', `<p class="big">${p}%</p><p>Đúng ${n} / ${gs.length} ô. ${p >= PASS2 ? '' : 'Đóng tấm này để xem đáp án, luyện thêm rồi thi lại nhé.'}</p>`, `<button class="main" id="on">${tx}</button>`); $('#on').onclick = on; }
   };
 }
 
@@ -366,7 +369,7 @@ function verses() {
       sheet(`Còn ${bad} chỗ chưa đúng`, `<p class="soft">Gạch ngang là thừa hoặc sai, xanh là chữ đúng còn thiếu.</p><p class="scr diff">${d.map(([t, w]) => t ? `<${t}>${esc(w)}</${t}>` : esc(w)).join(' ').replace(/ ([,.;:!?])(?= |$)/g, '$1')}</p>`, ag); $('#ag').onclick = redo;
       peek = true; keep(); return;
     }
-    if (peek) { sheet('Đúng hết!', '<p>Lần này bạn còn nhìn câu gốc. Che hết và viết lại một lần nữa để được tính.</p>', ag); $('#ag').onclick = redo; return; }
+    if (peek) { pop('Đúng hết!', '<p>Lần này bạn còn nhìn câu gốc. Che hết và viết lại một lần nữa để được tính.</p>', ag); $('#ag').onclick = redo; return; }
     ks.forEach(k => { const o = S.v[k], step = o ? Math.min(o.n + 1, GAPS.length - 1) : 0; if (!o || o.d <= Date.now()) S.v[k] = { n: step, d: Date.now() + GAPS[step] * DAY }; if (hard) S.v[k].h = 1; });
     delete S.d3[dk]; save(); toast('Đúng từng chữ, từng dấu!'); ta.value = '';
     if (!enroll()) next();
