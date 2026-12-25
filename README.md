@@ -8,6 +8,7 @@ Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. Ti
 - `app.js`: phần học, luyện, thi
 - `art.js`: tranh tượng trưng cho tiêu đề từng đoạn
 - `style.css`: giao diện
+- `dua-len-web.sh`: đưa bản mới lên web
 
 Giao diện nằm gọn trong một khung điện thoại (390 × 780), không cuộn: phần dài được chia trang bằng hàm `pager` trong `app.js`.
 
