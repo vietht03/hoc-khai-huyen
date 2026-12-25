@@ -24,6 +24,7 @@ body{margin:0;background:light-dark(#ece6e3,#0a0607);color:var(--ink);font:15px/
 
 /* Khung điện thoại: mọi thứ nằm trong đây, không phần nào cuộn */
 #phone{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100vw,390px);height:min(var(--h,100dvh),780px);background:var(--page);display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:439px){#phone{left:0;transform:none;width:100%;height:var(--h,100dvh)}}
 @media(min-width:440px){#phone{top:calc((var(--h,100dvh) - min(var(--h,100dvh) - 24px,780px))/2);height:min(calc(var(--h,100dvh) - 24px),780px);border:8px solid #1d1416;border-radius:38px;box-shadow:0 24px 60px -12px rgba(50,15,24,.35)}}
 main{flex:1;min-height:0;display:flex;flex-direction:column;outline:0}
 .wrap,.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
