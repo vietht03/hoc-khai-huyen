@@ -121,7 +121,7 @@ const noPaste = e => { e.onpaste = e.ondrop = x => { x.preventDefault(); toast('
 function gate() {
   const { list } = people(), old = !list.length && get(KEY), had = old && (old.e1 || old.best1 || old.l1 || [old.z2, old.e2, old.v].some(o => Object.keys(o || {}).length));
   document.getElementById('phone').dataset.view = 'ten';
-  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2>Bạn tên gì?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
+  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2 lang="en">What is your name?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
   ${had ? '<p class="box soft">Máy này đang có sẵn tiến độ học. Tên nhập lần này sẽ giữ tiến độ đó.</p>' : ''}${list.length ? `<div class="body"><p class="soft">Đã học trên máy này</p><div class="pg">${list.map(x => `<button class="ng" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}</div>`;
   const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); route(); toast(`Chào ${S.name}!`); fetchNew(); };
   $('form').onsubmit = x => { x.preventDefault(); const n = tidy(inp.value); if (!n) return inp.focus(), toast('Ghi tên bạn trước nhé.'); inp.blur(); go(n); };
