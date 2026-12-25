@@ -214,7 +214,7 @@ function t1quiz() { // đi hết số tiêu đề đã chọn, câu sai được
   });
 }
 function t1exam() {
-  S.d1 ||= { order: shuffle(pool()), a: {} }; const d = S.d1, M = d.order.length;
+  S.d1 ||= { order: pool(), a: {} }; const d = S.d1, M = d.order.length; d.order.sort((a, b) => a - b); // luôn theo thứ tự đoạn, kể cả bài dở của bản cũ
   $('#p').innerHTML = `<div class="pg"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'}</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><input id="t${i}" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
   const pg = pager($('.pg'));
   d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e); e.oninput = () => { d.a[i] = e.value; save(); }; e.onkeydown = x => { if (x.key === 'Enter' && !x.isComposing) $('#t' + d.order[d.order.indexOf(i) + 1])?.focus(); }; });
