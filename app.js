@@ -566,8 +566,8 @@ const bot = document.getElementById('bot'), phone = document.getElementById('pho
 let spot = get(BKEY);
 const place = () => { if (!spot) return; bot.style.right = 'auto'; bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px'; aim(); };
 const moveBot = (x, y) => { const w = phone.clientWidth - bot.offsetWidth, h = phone.clientHeight - bot.offsetHeight, lim = v => Math.max(0, Math.min(1, v)); spot = { x: lim(x / w), y: lim(y / h) }; place(); };
-// Cứ 15 giây Sa-tan tự trượt một đoạn dọc mép trái hoặc phải (mép đang gần nhất), không ra giữa màn hình, không đè lên nút bấm; hết chỗ trống thì đứng yên. Chỗ tự bay tới không lưu, chỉ lưu chỗ người dùng kéo.
-let fly = 0; const roam = () => { clearInterval(fly); fly = setInterval(hop, 15000); };
+// Cứ 45 giây Sa-tan tự trượt một đoạn dọc mép trái hoặc phải (mép đang gần nhất), không ra giữa màn hình, không đè lên nút bấm; hết chỗ trống thì đứng yên. Chỗ tự bay tới không lưu, chỉ lưu chỗ người dùng kéo.
+let fly = 0; const roam = () => { clearInterval(fly); fly = setInterval(hop, 45000); };
 const quiet = () => uid === null || document.hidden || !bot.offsetWidth || bot.matches('.keo') || $('.sheet') || document.activeElement?.matches('input:not([type=checkbox]),textarea'); // đang gõ, đang mở hộp hay đang thi thì im
 function hop() {
   if (quiet() || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -586,7 +586,7 @@ bot.hidden = !online(); {
   bot.addEventListener('pointermove', x => { if (!from) return; const dx = x.clientX - from.x, dy = x.clientY - from.y; if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved) { moved = true; bot.classList.add('keo'); } moveBot(from.l + dx, from.t + dy); });
   const drop = () => { if (from && moved) { put(BKEY, spot); roam(); } from = null; bot.classList.remove('keo'); };
   bot.addEventListener('pointerup', drop); bot.addEventListener('pointercancel', drop);
-  bot.onclick = () => { if (moved) return moved = false; if (!$('.exam')) { hush(); chat(); } };
+  bot.onclick = () => { if (moved) return moved = false; if (!$('.exam')) chat(); };
   bot.onkeydown = x => { moved = false; const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[x.key]; if (d) { x.preventDefault(); moveBot(bot.offsetLeft + d[0], bot.offsetTop + d[1]); put(BKEY, spot); } };
   new ResizeObserver(() => place()).observe(phone);
 }
