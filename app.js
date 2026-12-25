@@ -573,29 +573,75 @@ roam();
 bot.hidden = !online(); {
   let from = null, moved = false;
   bot.addEventListener('pointerdown', x => { if (x.button) return; if (bot.matches('.bay')) { const l = bot.offsetLeft, t = bot.offsetTop; bot.classList.remove('bay'); moveBot(l, t); } from = { x: x.clientX, y: x.clientY, l: bot.offsetLeft, t: bot.offsetTop }; moved = false; bot.setPointerCapture(x.pointerId); });
-  bot.addEventListener('pointermove', x => { if (!from) return; const dx = x.clientX - from.x, dy = x.clientY - from.y; if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved) { moved = true; hush(); bot.classList.add('keo'); } moveBot(from.l + dx, from.t + dy); });
+  bot.addEventListener('pointermove', x => { if (!from) return; const dx = x.clientX - from.x, dy = x.clientY - from.y; if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved) { moved = true; bot.classList.add('keo'); } moveBot(from.l + dx, from.t + dy); });
   const drop = () => { if (from && moved) { put(BKEY, spot); roam(); } from = null; bot.classList.remove('keo'); };
   bot.addEventListener('pointerup', drop); bot.addEventListener('pointercancel', drop);
   bot.onclick = () => { if (moved) return moved = false; if (!$('.exam')) { hush(); chat(); } };
   bot.onkeydown = x => { moved = false; const d = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[x.key]; if (d) { x.preventDefault(); moveBot(bot.offsetLeft + d[0], bot.offsetTop + d[1]); put(BKEY, spot); } };
   new ResizeObserver(() => place()).observe(phone);
 }
-// Cứ 20 giây bot nói mỉa một câu, bong bóng trỏ vào nút. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
+// Cứ 20 giây bot nói mỉa một câu, bong bóng trỏ vào nút, tự tắt sau 10 giây; chạm, kéo hay sang trang khác không làm mất. Chỉ mỉa chuyện lười học, cùng luật với PERSONA của bot.
+const gio = () => new Date().getHours();
 const MIA = [ // người nói là Bot Khó Tính, chỉ mượn hình Satan: gọi Satan là kẻ thứ ba, không xưng là Satan
   () => 'Cứ lười tiếp đi, Satan thích lắm. Còn Cha của ngươi ở trên trời thì không.',
   () => 'Lười cỡ ngươi thì Satan khỏi cần cám dỗ, nó xin nghỉ phép rồi.',
-  () => 'Satan còn thuộc Kinh Thánh hơn ngươi. Biết ngượng chưa?',
+  () => 'Satan còn thuộc Kinh Thánh hơn ngươi. Nhục chưa? Hay quen rồi?',
   () => 'Lại "để mai" à? Satan đóng khung câu đó treo đầu giường rồi.',
   () => 'Miệng thì thưa Cha, tay thì lướt điện thoại. Cha ngươi thấy hết đấy.',
   () => 'Cha ngươi cho cả quyển sách, ngươi đọc được mỗi cái bìa. Giỏi quá nhỉ?',
   () => 'Bận à? Bận lướt hay bận ngủ? Dối ta thì được, dối Cha ngươi thì không.',
   () => 'Phim 50 tập thì xem một mạch, 22 đoạn thì than dài. Hết nói nổi.',
   () => 'Satan mà phát bằng khen lười thì ngươi giải nhất, khỏi cần thi.',
-  () => 'Nhìn ta làm gì? Chữ không tự bò vào đầu ngươi đâu, đồ lười.',
+  () => 'Trố mắt nhìn ta làm gì, đồ lười? Mặt ta có in câu Kinh Thánh nào đâu!',
   () => 'Xin Cha thì đủ thứ, Cha bảo đọc sách thì làm ngơ. Coi được không?',
-  () => 'Cầm điện thoại cả ngày không mỏi, cầm sách một phút đã kêu mệt.',
+  () => 'Cầm điện thoại cả ngày không mỏi, cầm sách một phút đã rên. Diễn cho ai xem?',
   () => 'Sách bám bụi dày hơn cả chữ ngươi thuộc. Vậy mà nhận là con Chúa.',
   () => 'Satan chẳng sợ ngươi đâu. Có thuộc câu nào mà nó phải sợ?',
+  () => 'Satan treo ảnh ngươi lên tường làm gương lười cho cả bọn nó học theo.',
+  () => 'Cha ngươi chờ ngươi mở sách, ngươi thì chờ có hứng. Hứng nào mà lắm thế?',
+  () => 'Mạng xã hội thì thuộc từng tin, Khải Huyền thì hỏi câu nào tịt câu đó.',
+  () => 'Học kiểu này mà gọi là học? Satan nó cười tới sặc nước.',
+  () => 'Hứa với Cha bao nhiêu lần rồi? Satan đếm giùm, hết cả sổ.',
+  () => 'Mở web lên cho có, rồi mai khoe là đã học à? Ta biết tỏng.',
+  () => 'Bấm như máy mà đầu rỗng tuếch. Đọc lại từ đầu, ngay!',
+  () => 'Học ba phút, nghỉ ba ngày. Mặt dày thế này thì ta cũng chịu thua.',
+  () => 'Bảy ấn, bảy loa, bảy bát. Còn ngươi thì bảy cái cớ để khỏi học.',
+  () => 'Con rồng có bảy đầu, ngươi có một đầu mà cũng không chịu dùng.',
+  () => 'Satan thua trận là chắc rồi, mà ngươi lười đến mức nó còn hy vọng.',
+  () => '"Con mệt quá Cha ơi." Mệt vì học hay mệt vì lướt điện thoại?',
+  () => 'Sách mở ở đoạn 1 từ năm ngoái tới giờ. Định để dành à?',
+  () => 'Quyển sách nhỏ Giăng còn nuốt được, ngươi đọc một trang đã than khó.',
+  () => 'Người ta thuộc cả đoạn rồi, ngươi còn ngồi đực ra đó. Không thấy nhục à?',
+  () => 'Hội thánh Lao-đi-xê hâm hẩm, gặp ngươi chắc còn thấy mình nóng.',
+  () => 'Satan sợ nhất người thuộc lời Chúa. Nên nó mới thoải mái với ngươi thế.',
+  () => 'Đổ tại trí nhớ kém à? Lời bài hát thì thuộc làu làu cơ mà.',
+  () => 'Cha ngươi nhắc hoài không nghe, phải để ta mắng mới chịu à?',
+  () => 'Tay cầm điện thoại, mắt nhìn tranh, đầu thì đi chơi. Gọi nó về học!',
+  () => 'Khỏi giả vờ. Mắt dán vô chữ mà hồn bay đi đâu, ta lạ gì ngươi.',
+  () => 'Chưa thuộc nổi một câu mà đã nhìn đồng hồ. Ngồi xuống, học tiếp!',
+  () => 'Quyển sách mà biết nói thì nó mắng ngươi trước cả ta.',
+  () => 'Muốn thuộc mà không chịu học. Tham thì có, siêng thì không.',
+  () => 'Tức ta à? Tức thì học đi. Cãi thì giỏi, thuộc thì không!',
+  () => 'Đọc một câu, nghỉ một tiếng. Tới bao giờ mới hết 405 câu?',
+  () => 'Miệng nói yêu lời Chúa, mà lời Chúa nằm đoạn mấy cũng không biết.',
+  () => 'Ngồi đoán mò tiếp đi, Satan khoái mấy đứa đoán mò lắm.',
+  () => 'Lười đến mức này mà còn vác mặt vào đây? Gan cũng lớn đấy.',
+  () => 'Ngươi hứa thì như thiên sứ, làm thì như chưa từng hứa.',
+  () => 'Ngày của Cha thì ngươi tiếc, giờ lướt mạng thì ngươi phung phí. Hay thật!',
+  () => 'Satan tốn công gài bẫy làm gì, đưa ngươi cái điện thoại là xong.',
+  () => 'Ai hỏi thì gật gù như thuộc lắm, vào thi thì trắng bóc. Xấu hổ chưa?',
+  () => 'Cớ của ngươi dài hơn cả sách Khải Huyền. Viết thành đoạn 23 đi!',
+  () => 'Khoe mình là con Chúa thì to tiếng, đọc lời Chúa thì im re.',
+  () => 'Tội nghiệp Giăng, viết còng lưng để ngươi lấy sách kê điện thoại.',
+  () => 'Cứ đứng đó chờ siêng tự tới đi. Nó đi ngang thấy ngươi là quay đầu.',
+  () => 'Bị mắng mà còn ngồi cười? Cười xong nhớ học, không thì ta mắng nữa.',
+  () => 'Cha ngươi thương nên nhịn ngươi. Ta thì không: học ngay!',
+  () => 'Đọc trước quên sau, vì có đọc bằng tâm đâu, đọc bằng ngón tay cuộn mà.',
+  () => gio() >= 22 && 'Khuya rồi mà chưa thuộc câu nào. Lướt cả ngày, tối mới nhớ tới Cha à?',
+  () => gio() < 5 && 'Thức tới giờ này để học hay để lướt? Khai thật đi.',
+  () => gio() >= 5 && gio() < 9 && 'Sáng ra vớ điện thoại trước, sách thì tính sau. Satan chào buổi sáng đấy.',
+  () => gio() >= 11 && gio() < 14 && 'Ăn trưa thì đúng giờ lắm, học thì giờ nào cũng bận.',
+  () => new Date().getDay() === 0 && 'Chúa nhật mới thấy mặt. Sáu ngày kia trốn ở đâu?',
   () => !S.e1 && `${S.best1 || 0}/${N} tiêu đề mà cũng ngồi thở phào à? Satan cười đau cả bụng.`,
   () => S.e1 && done2() < N && `Điền chỗ ${done2()}/${N} đoạn. Rùa còn sốt ruột giùm ngươi.`,
   () => S.e1 && done2() === N && done3() < TOTAL && `${done3()}/${TOTAL} câu mà đã vênh mặt? Satan chỉ chờ ngươi bỏ cuộc thôi.`,
@@ -612,12 +658,11 @@ function aim() { // đặt bong bóng dưới nút, nút ở nửa dưới thì 
 function tease(t) {
   if (quiet()) return;
   while (!t) { if (!lines.length) lines = shuffle(MIA); t = lines.pop()(); }
-  hush(); const e = document.createElement('button'); e.id = 'tip'; e.tabIndex = -1; e.setAttribute('aria-hidden', 'true'); e.textContent = t; bot.after(e); aim();
-  e.onclick = () => { hush(); chat(); }; tipOff = setTimeout(hush, 7000);
+  hush(); const e = document.createElement('div'); e.id = 'tip'; e.setAttribute('aria-hidden', 'true'); e.textContent = t; bot.after(e); aim();
+  tipOff = setTimeout(hush, 10000);
 }
-document.addEventListener('pointerdown', x => { if (x.target.id !== 'tip') hush(); });
 setInterval(() => tease(), 20000);
-function hint() { hush(); place(); if (S.tip || phone.dataset.view !== 'dau') return; S.tip = 1; store(); tease('Ta biết tất cả'); } // lần đầu vào thì chào ngay
+function hint() { place(); aim(); if (S.tip || phone.dataset.view !== 'dau') return; S.tip = 1; store(); tease('Ta biết tất cả'); } // lần đầu vào thì chào ngay
 
 /* ---------- Điều hướng ---------- */
 const NAMES = { 'tieu-de': '22 tiêu đề', 'dien-cho': 'Điền chỗ trống', 'thuoc-long': 'Từng câu từng chữ', 'on-lai': 'Ôn lại', doc: 'Đọc' };
