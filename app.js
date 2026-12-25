@@ -137,14 +137,24 @@ const locks = () => document.querySelectorAll('nav a').forEach(a => {
 function locked() {
   app.innerHTML = `<div class="wrap"><div class="body"><div class="box">${ic('khoa', 'medal')}<h2>Phần này đang khóa</h2><p>Thi đúng cả 22 tiêu đề ở đợt 1 thì đợt 2 và đợt 3 sẽ mở.</p><p class="soft">Điểm thi cao nhất của bạn: ${S.best1 || 0} / ${N}</p><div class="row"><a class="btn main" href="#tieu-de">Vào đợt 1</a></div></div></div></div>`;
 }
+// Tranh đầu trang: mở lên là con rồng và người đàn bà (-1), rồi 22 tranh của 22 đoạn theo thứ tự ngẫu nhiên, hết thì quay vòng.
+const deck = [-1, ...shuffle([...Array(N).keys()])]; let at = 0;
+function hero() {
+  const el = $('.hero'), box = $('#ha'), show = () => { const i = deck[at]; box.innerHTML = i < 0 ? scene() : ART[i](); box.setAttribute('aria-label', i < 0 ? 'Con rồng đỏ bảy đầu mười sừng và người đàn bà sắp sinh' : `Đoạn ${i + 1}: ${BOOK[i].t}`); };
+  const go = d => { at = (at + d + deck.length) % deck.length; show(); box.classList.remove('sang', 'lui'); void box.offsetWidth; box.classList.add(d > 0 ? 'sang' : 'lui'); };
+  let x0, y0; show(); $('#hl').onclick = () => go(-1); $('#hr').onclick = () => go(1);
+  el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener('touchend', e => { const t = e.changedTouches[0], x = t.clientX - x0, y = t.clientY - y0; if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(y) * 1.5) go(x < 0 ? 1 : -1); });
+}
 function home() {
   const next = !S.e1 ? ['#tieu-de', S.best1 ? 'Học tiếp' : 'Bắt đầu học'] : done2() < N ? ['#dien-cho', 'Học tiếp'] : done3() < TOTAL ? ['#thuoc-long', 'Học tiếp'] : ['#sach', 'Mở sách sự sống'];
   const d = S.e1 ? due().length : 0, p = Math.floor(((S.e1 ? 1 : 0) + done2() / N + done3() / TOTAL) / 3 * 100);
   const steps = [['#tieu-de', 'Thuộc tiêu đề', 'Nhớ tên 22 đoạn', S.e1 ? N : Math.min(N, S.best1 || 0), N, !!S.e1], ['#dien-cho', 'Điền chỗ trống', 'Điền từ còn thiếu', done2(), N, done2() === N], ['#thuoc-long', 'Từng câu từng chữ', `Viết lại ${TOTAL} câu`, done3(), TOTAL, done3() === TOTAL]];
   const now = steps.findIndex(x => !x[5]), left = steps.filter(x => !x[5]).length;
   const step = ([h, t, sub, n, m, ok], i) => `<li class="${ok && !shut(h.slice(1)) ? 'past' : i === now ? 'now' : ''}${shut(h.slice(1)) ? ' lock' : ''}"><a class="step" href="${h}"${i === now ? ' aria-current="step"' : ''}><span class="node">${shut(h.slice(1)) ? ic('khoa') : ok ? ic('dau') : i + 1}</span><span class="st"><b>${t}</b><small>${shut(h.slice(1)) ? 'Xong đợt 1 mới mở' : ok ? 'Đã hoàn thành' : sub}</small>${!ok && (n || i === now) ? bar(n / m) : ''}</span><span class="ct"><b>${n}</b>/${m}</span>${ic('toi', 'go')}</a></li>`;
-  app.innerHTML = `<div class="hero">${scene()}</div>
+  app.innerHTML = `<div class="hero"><button class="hb" id="hl" aria-label="Ảnh trước">${ic('toi', 'back')}</button><div id="ha" role="img" aria-live="polite"></div><button class="hb" id="hr" aria-label="Ảnh sau">${ic('toi')}</button></div>
   <div class="wrap home"><div class="row sp hd"><div><h2>Lộ trình</h2><small>${left ? `Đợt ${now + 1} trong 3` : 'Đã xong cả ba đợt'}</small></div><div class="ring" role="img" aria-label="Hoàn thành ${p}%"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20.500"/><circle cx="24" cy="24" r="20.500" pathLength="100" stroke-dasharray="${p} 100"/></svg><b>${p}%</b></div></div><ol class="road">${steps.map(step).join('')}</ol><div class="row acts cta"><a class="btn main" href="${next[0]}">${next[1]}</a>${d ? `<a class="btn" href="#on-lai" aria-label="Ôn lại ${d} câu tới hạn">${ic('on')}Ôn ${d} câu</a>` : ''}</div></div>`;
+  hero();
 }
 
 /* ---------- Mức khó và kéo thả ---------- */
