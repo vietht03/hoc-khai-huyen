@@ -164,7 +164,7 @@ function home() {
 
 /* ---------- Mức khó và kéo thả ---------- */
 const LV = [['de', 'Dễ'], ['tb', 'Trung bình'], ['kho', 'Khó']];
-const levels = (id, cur) => `<div class="seg lvs" id="${id}">${LV.map(([v, t]) => `<button data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('')}</div>`;
+const levels = (id, cur, lock) => `<div class="seg lvs" id="${id}">${LV.map(([v, t]) => { const off = lock && v !== 'de'; return `<button data-v="${v}" aria-pressed="${v === cur}"${off ? ` class="off" aria-label="${t}, đang khóa"` : ''}>${off ? ic('khoa') : ''}${t}</button>`; }).join('')}</div>`;
 // Khay gợi ý: kéo từ thả vào ô, hoặc chạm từ để điền vào ô đang chọn.
 // Mỗi lượt chỉ bày vài từ, luôn có từ đúng của ô đang chọn, để khay vừa khung.
 function tray(gs, box, extra, max, pg, done) {
@@ -296,11 +296,18 @@ function gapsHtml(c, bl) {
 }
 const right = g => g.classList.contains('long') ? loose(g.value) === loose(g.dataset.w) : fits(g);
 const reveal = g => { const f = document.createElement('span'); f.className = 'fix'; f.textContent = ' ' + g.dataset.w; g.after(f); };
+// Mức Dễ của một đoạn xong khi mọi phần (3 câu một phần) đã điền đúng hết; khi đó đoạn ấy mới mở Trung bình và Khó.
+// S.z2 = {đoạn: [phần đã xong]}. Đoạn đã từng thi từ trước thì coi như đã qua mức Dễ.
+const parts2 = c => Math.ceil(VS(c).length / 3), easy = c => S.z2?.[c]?.length || 0;
+const easyOk = c => easy(c) >= parts2(c) || S.e2[c] !== undefined || !!S.d2[c] || !!S.d2[c + 'k'];
 function blanks() {
-  const c = S.ch, V = VS(c).length, lv = S.l2 || 'de'; if (lv === 'de') m2 = 'luyen';
+  const c = S.ch, V = VS(c).length, ok2 = easyOk(c); if (!ok2) S.l2 = 'de'; const lv = S.l2 || 'de'; if (lv === 'de') m2 = 'luyen';
   const info = i => [S.e2[i] === undefined ? 'chưa thi' : S.e2[i] + '%', S.e2[i] >= PASS2];
-  app.innerHTML = `<div class="wrap"><div class="top">${levels('l2', lv)}${chBtn()}${lv === 'de' ? '' : seg('m2', [['luyen', 'Luyện'], ['thi', 'Thi cả đoạn']], m2)}</div><div id="p" class="body"></div></div>`;
-  onSeg('l2', v => { S.l2 = v; save(); blanks(); });
+  app.innerHTML = `<div class="wrap"><div class="top">${levels('l2', lv, !ok2)}${chBtn()}${lv === 'de' ? '' : seg('m2', [['luyen', 'Luyện'], ['thi', 'Thi cả đoạn']], m2)}</div><div id="p" class="body"></div></div>`;
+  onSeg('l2', v => {
+    if (v !== 'de' && !easyOk(c)) { const e = pop(`${v === 'tb' ? 'Trung bình' : 'Khó'} đang khóa`, `<p>Làm xong mức Dễ của Khải ${c} mới mở Trung bình và Khó. Đã xong ${easy(c)}/${parts2(c)} phần.</p>`, '<button class="main" id="ez">Làm mức Dễ</button>', 'khoa'); $('#ez').onclick = e.shut; return; }
+    S.l2 = v; page = 0; save(); blanks();
+  });
   onSeg('m2', v => { m2 = v; page = 0; blanks(); });
   onCh(info, v => { S.ch = +v; page = 0; save(); blanks(); });
   if (intro($('#p'), 'l2', lv, blanks)) return;
@@ -311,7 +318,15 @@ function blanks() {
   const turn = d => { page += d; blanks(); };
   const pg = pager($('.pg'), { label: `Câu ${vs[0]}-${vs.at(-1)}`, prev: page && (() => turn(-1)), next: page < pages - 1 && (() => turn(1)) });
   const gs = $$('.gap');
-  if (lv === 'de') { const other = shuffle(vs.flatMap(n => words(VS(c)[n - 1])).map(w => w.w).filter(w => w && !gs.some(g => fits(g, w)))).slice(0, 2); return tray(gs, $('#cp'), other, 6, pg); }
+  if (lv === 'de') { const other = shuffle(vs.flatMap(n => words(VS(c)[n - 1])).map(w => w.w).filter(w => w && !gs.some(g => fits(g, w)))).slice(0, 2); return tray(gs, $('#cp'), other, 6, pg, () => {
+    const had = easyOk(c), z = (S.z2 ||= {})[c] ||= []; if (!z.includes(page)) z.push(page); save();
+    const left = [...Array(pages).keys()].map(i => (page + 1 + i) % pages).find(i => !z.includes(i)), to = left ?? (page + 1) % pages;
+    $('#cp').innerHTML = `<b class="fix">Đúng hết rồi! Xong ${z.length}/${pages} phần.</b>${left === undefined ? '' : '<button class="main" id="tg">Phần tiếp</button>'}`; if ($('#tg')) $('#tg').onclick = () => { page = to; blanks(); };
+    if (had || !easyOk(c)) return;
+    const l2 = $('#l2'); l2.outerHTML = levels('l2', 'de'); onSeg('l2', v => { S.l2 = v; page = 0; save(); blanks(); });
+    const e = pop('Xong mức Dễ', `<p>Trung bình và Khó của Khải ${c} đã mở. Thi đúng từ ${PASS2}% là đạt đoạn này.</p>`, '<button class="main" id="tb2">Sang Trung bình</button><button class="ghost" id="ls">Ở lại</button>', 'dau');
+    $('#ls').onclick = e.shut; $('#tb2').onclick = () => { S.l2 = 'tb'; page = 0; save(); blanks(); };
+  }); }
   $('#nw').onclick = blanks;
   gs.forEach((g, i) => { g.oninput = () => g.classList.remove('no'); g.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || !g.value.trim()) return; if (right(g)) { g.classList.add('ok'); g.readOnly = true; gs.find((x, k) => k > i && !x.readOnly)?.focus(); } else { g.classList.add('no'); g.select(); } }; });
   $('#ck').onclick = () => {
@@ -442,11 +457,12 @@ function merge(o) {
   const num = x => Number.isFinite(+x) ? +x : 0;
   if (o.e1) S.e1 ||= String(o.e1);
   S.best1 = Math.max(num(S.best1), num(o.best1));
+  for (const [c, p] of Object.entries(o.z2 || {})) if (BOOK[c - 1] && Array.isArray(p)) (S.z2 ||= {})[c] = [...new Set([...(S.z2[c] || []), ...p])].filter(i => Number.isInteger(i) && i >= 0 && i < parts2(c)).sort((a, b) => a - b);
   for (const k of ['e2', 'h2']) for (const [c, p] of Object.entries(o[k] || {})) if (BOOK[c - 1]) (S[k] ||= {})[c] = Math.max(num(S[k][c]), num(p));
   for (const [k, x] of Object.entries(o.v || {})) { const [c, n] = k.split(':'), a = S.v[k]; if (!BOOK[c - 1]?.v[n - 1] || !x) continue; const b = { n: Math.max(0, Math.min(GAPS.length - 1, num(x.n) | 0)), d: num(x.d) }, w = !a || b.d > a.d ? b : { ...a }; if (x.h || a?.h) w.h = 1; S.v[k] = w; }
   for (const b of Array.isArray(o.book) ? o.book : []) if (b?.name && !S.book.some(x => x.name === b.name)) S.book.push({ name: String(b.name), date: String(b.date || '') });
 }
-const mine = () => ({ e1: S.e1, best1: S.best1 || 0, e2: S.e2, h2: S.h2 || {}, v: S.v, book: S.book.filter(b => b.name === S.name) });
+const mine = () => ({ e1: S.e1, best1: S.best1 || 0, z2: S.z2 || {}, e2: S.e2, h2: S.h2 || {}, v: S.v, book: S.book.filter(b => b.name === S.name) });
 function sync() {
   if (!online() || !G) return Promise.resolve(false);
   return busy ||= (async () => {

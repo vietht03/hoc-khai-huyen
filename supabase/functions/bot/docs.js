@@ -9,7 +9,7 @@ TIÊU ĐỀ, tab Luyện: trắc nghiệm 4 lựa chọn, câu sai được hỏ
 TIÊU ĐỀ, tab Thi: tự gõ tiêu đề theo thứ tự đoạn 1 đến 22 rồi bấm Chấm bài. Không phân biệt chữ hoa, chữ thường; viết số 7 hay bảy, ĐCT hay Đức Chúa Trời đều được; phải đúng dấu tiếng Việt; không dán được. Đang thi mà rời đi thì web hiện cảnh báo: Làm tiếp là ở lại, Bỏ bài rời đi là mất hết, thi lại từ đầu. Bot cũng bị ẩn khi đang thi.
 TIÊU ĐỀ, nút chọn số tiêu đề (ở tab Luyện và Thi): chọn 10, 15, cả 22 hoặc nhập số khác; lấy từ đoạn 1 trở đi hoặc Ngẫu nhiên.
 ĐIỀN CHỖ (đợt 2), nút Đoạn: chọn đoạn. Mỗi đoạn mở ra có tranh và tiêu đề, bấm Vào làm bài để bắt đầu.
-ĐIỀN CHỖ, ba mức: Dễ là kéo thả hoặc chạm từ gợi ý vào ô trống, chỉ để luyện. Trung bình là tự gõ từng từ. Khó là giấu cả cụm từ.
+ĐIỀN CHỖ, ba mức: Dễ là kéo thả hoặc chạm từ gợi ý vào ô trống, chỉ để luyện. Trung bình là tự gõ từng từ. Khó là giấu cả cụm từ. Mỗi đoạn phải làm xong hết các phần mức Dễ của đoạn đó (mỗi phần 3 câu) thì Trung bình và Khó của đoạn đó mới mở; đoạn khác vẫn khóa riêng.
 ĐIỀN CHỖ, nút Luyện: làm 3 câu mỗi trang; Kiểm tra để chấm, còn sai thì có Xem đáp án; Đổi ô trống để đổi chỗ trống.
 ĐIỀN CHỖ, nút Thi cả đoạn: có ở mức Trung bình và Khó; đúng từ 90% là đạt đoạn đó. Xong đợt 2 là đạt đủ 22 đoạn.
 THUỘC LÒNG (đợt 3): học từng câu. Nút Đoạn và nút Câu để chọn câu. Dễ là xếp lại cụm từ, chỉ để luyện, không tính là thuộc; nút Xem câu gốc để nhìn đáp án. Trung bình là viết lại 1 câu. Khó là viết liền tối đa 3 câu.
