@@ -82,7 +82,8 @@ function sheet(title, html, acts = '', small = false) {
   e.querySelector('.x').onclick = e.shut; e.onkeydown = x => { if (x.key === 'Escape') e.shut(); };
   if (!small) pager(e.querySelector('.pg')); e.querySelector('.x').focus(); return e;
 }
-const chBtn = () => `<button class="pick" id="bc"><span>Đoạn ${S.ch}. ${BOOK[S.ch - 1].t}</span>${ic('toi', 'down')}</button>`;
+const head = i => `<span class="kh">KHẢI ${i + 1}:</span> ${BOOK[i].t}`; // tiêu đề kèm số đoạn
+const chBtn = () => `<button class="pick" id="bc"><span>${head(S.ch - 1)}</span>${ic('toi', 'down')}</button>`;
 const onCh = (info, fn) => $('#bc').onclick = () => { sheet('Chọn đoạn', chapters(S.ch, info)); onSeg('chs', fn); };
 const chapters = (cur, info) => `<div class="chs" id="chs">${BOOK.map((_, i) => { const [t, ok] = info(i + 1); return `<button data-v="${i + 1}" aria-label="Đoạn ${i + 1}, ${t}" class="${ok ? 'done' : ''}" aria-pressed="${cur === i + 1}">${i + 1}<small>${t}</small></button>`; }).join('')}</div>`;
 const noAuto = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
@@ -226,10 +227,10 @@ function options() {
   $('#nn').onchange = e => { const v = Math.round(+e.target.value); if (!(v >= 1 && v <= N)) { toast(`Nhập một số từ 1 đến ${N} nhé.`); e.target.value = ''; return; } S.n1 = v; reset(); };
 }
 function t1study(page = 0) {
-  $('#p').innerHTML = `<div class="pg"><ol class="list">${BOOK.map((c, i) => `<li><b class="n">${i + 1}</b>${covered ? `<button class="cover" data-i="${i}">Chạm để xem</button>` : `<div><div class="t">${c.t}</div>${c.h.length > 1 || c.h[0][1] !== c.t ? `<div class="soft">${c.h.map(h => h[1]).join('; ')}</div>` : ''}</div>`}</li>`).join('')}</ol></div>`;
+  $('#p').innerHTML = `<div class="pg"><ol class="list">${BOOK.map((c, i) => `<li><b class="n">${i + 1}</b>${covered ? `<button class="cover" data-i="${i}">Chạm để xem</button>` : `<div><div class="t">${head(i)}</div>${c.h.length > 1 || c.h[0][1] !== c.t ? `<div class="soft">${c.h.map(h => h[1]).join('; ')}</div>` : ''}</div>`}</li>`).join('')}</ol></div>`;
   const pg = pager($('.pg'), { page });
   $('#cv').onclick = () => { covered = !covered; $('#cv').textContent = covered ? 'Hiện tất cả' : 'Che tiêu đề để tự nhớ'; t1study(); };
-  $$('.cover').forEach(b => b.onclick = () => { const d = document.createElement('div'); d.className = 't'; d.textContent = BOOK[b.dataset.i].t; b.replaceWith(d); pg.draw(); });
+  $$('.cover').forEach(b => b.onclick = () => { const d = document.createElement('div'); d.className = 't'; d.innerHTML = head(+b.dataset.i); b.replaceWith(d); pg.draw(); });
 }
 function t1quiz() { // đi hết số tiêu đề đã chọn, câu sai được hỏi lại ở cuối
   q1 ||= { list: shuffle(pool()), total: cnt(), ok: 0, miss: new Set() };
@@ -255,7 +256,7 @@ function t1exam() {
   const pg = pager($('.pg'));
   d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e); e.oninput = () => { d.a[i] = e.value; save(); }; e.onkeydown = x => { if (x.key === 'Enter' && !x.isComposing) $('#t' + d.order[d.order.indexOf(i) + 1])?.focus(); }; });
   $('#go').onclick = () => {
-    let n = 0; d.order.forEach(i => { const e = $('#t' + i), ok = loose(e.value) === loose(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (!ok) $('#f' + i).textContent = BOOK[i].t; });
+    let n = 0; d.order.forEach(i => { const e = $('#t' + i), typed = e.value.normalize('NFC').replace(new RegExp(`^\\s*khải\\s*${i + 1}(?!\\d)\\s*[:.,-]?\\s*`, 'iu'), ''), ok = loose(typed) === loose(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (!ok) $('#f' + i).textContent = BOOK[i].t; });
     S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; $('.exam').classList.remove('exam'); if (n === N) S.e1 ||= today(); save(); locks();
     pg.draw(); $('#go').textContent = 'Thi lại'; $('#go').onclick = titles;
     if (!enroll()) { pop(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Xem lại những ô đỏ, học thêm rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Tăng thêm số tiêu đề rồi thi tiếp.' : 'Bạn đã qua đợt 1. Đợt 2 đã mở.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : '<button class="main" id="xl">Xem lại bài</button>', n === M ? 'dau' : 'on'); if ($('#xl')) $('#xl').onclick = $('.sheet').shut; }
