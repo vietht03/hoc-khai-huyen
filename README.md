@@ -2,7 +2,7 @@
 
 Trang học thuộc sách Khải Huyền, Kinh Thánh tiếng Việt bản 1925, gồm ba đợt: 22 tiêu đề, điền chỗ trống, từng câu từng chữ.
 
-Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. Tiến độ lưu trên trình duyệt của từng máy; nếu vào tổ thì lưu thêm ở máy chủ.
+Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. Vừa vào thì nhập tên, mỗi tên có một tiến độ riêng. Tiến độ lưu trên trình duyệt của từng máy; nếu vào tổ thì lưu thêm ở máy chủ.
 
 - `data.js`: 405 câu và tiêu đề 22 đoạn (sửa tiêu đề ở đây)
 - `app.js`: phần học, luyện, thi
@@ -18,7 +18,7 @@ Mặc định tiến độ chỉ lưu trên máy. Muốn dùng chung qua Supabas
 
 1. Tạo dự án trên supabase.com, mở SQL Editor, dán cả `supabase.sql` rồi nhấn Run.
 2. Điền địa chỉ dự án và khóa công khai (publishable hoặc anon) vào `config.js`. Không bao giờ dùng khóa secret hay service_role.
-3. Mở web, vào Sách sự sống > Tổ của tôi > Lập tổ mới, rồi gửi mã tổ cho mọi người.
+3. Mở web, bấm vào tên ở góc trên trang đầu > Tổ của tôi > Lập tổ mới, rồi gửi mã tổ cho mọi người.
 
 ## Bot Khó Tính (tùy chọn)
 

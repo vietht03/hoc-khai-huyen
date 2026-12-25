@@ -393,7 +393,7 @@ const BOOK = [
   "Ánh sáng đèn sẽ không chiếu nơi đó nữa, và người ta cũng chẳng còn nghe tiếng vợ chồng mới cưới, bởi vì các nhà buôn của ngươi đều là kẻ tôn-trọng trên đất, bởi vì mọi nước đều bị tà-thuật ngươi lừa-dối.",
   "Ấy chính trong thành nầy, mà đã tìm thấy huyết các đấng tiên-tri, các thánh-đồ, và hết thảy những kẻ đã bị giết trong thế-gian."
  ]},
-{t:"TIỆC CƯỚI CHIÊN CON: THẦN THỂ",
+{t:"TIỆC CƯỚI CHIÊN CON: THẦN-THỂ",
  h:[[1, "Bài ca khen-ngợi vì hủy-phá thành Ba-by-lôn"], [6, "Lễ cưới Chiên Con"], [11, "Đấng trung-tín và chân-thật"], [17, "Sự thắng con thú và tiên-tri giả"]],
  v:[
   "Sự đó đoạn, tôi nghe ở trên trời như có tiếng lớn của lũ đông lắm rằng: A-lê-lu-gia! Sự cứu-chuộc, vinh-hiển, quyền-phép đều thuộc về Đức Chúa Trời chúng ta.",

@@ -44,7 +44,7 @@ header{flex:none;background:var(--bg);border-bottom:1px solid var(--line);displa
 .brand{color:var(--soft);display:grid;place-items:center;width:44px;height:44px;border-radius:10px}.brand:hover{background:var(--tint)}
 .ed{font-size:13px;color:var(--soft)}
 header h1{flex:1;margin:0;font:600 17px/1.2 "Be Vietnam Pro",system-ui,sans-serif}
-nav{flex:none;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.05fr 1.2fr .8fr 1.35fr;padding:0 4px env(safe-area-inset-bottom,0px)}
+nav{flex:none;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:0 4px env(safe-area-inset-bottom,0px)}
 nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;color:var(--soft);text-decoration:none;font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap;letter-spacing:-.01em}
 nav a .ic{box-sizing:content-box;padding:3px 14px;border-radius:14px}nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--link)}nav a[aria-current] .ic{background:light-dark(#f6e6e8,#40151f)}
 .ic{width:20px;height:20px;flex:none}
@@ -98,7 +98,6 @@ textarea{resize:none;display:block;height:130px}
 .top .row .pick{flex:1}.two{flex-wrap:nowrap}
 .lvs button[aria-pressed=true]{background:var(--red);color:#fff}
 
-.num{display:flex;align-items:center;gap:8px}.num input{width:90px}
 label.ck{display:flex;gap:7px;align-items:center;font-size:14px}label.ck input{width:20px;min-height:20px;height:20px;accent-color:var(--red)}
 
 .fd{display:grid;gap:5px;font-weight:500;font-size:14px}#gc,#lc{text-transform:uppercase;letter-spacing:.12em}.list.mem li{grid-template-columns:minmax(0,1fr) auto;align-items:center}.mem .bar{margin-top:7px}.mem b{overflow-wrap:anywhere}
@@ -144,9 +143,6 @@ label.ck{display:flex;gap:7px;align-items:center;font-size:14px}label.ck input{w
 .diff del{background:var(--badbg);color:var(--bad);text-decoration:line-through}
 .diff ins{background:var(--okbg);color:var(--ok);font-weight:700}
 .hid{background:var(--line);color:transparent;border-radius:3px;user-select:none}
-.body>.book{flex:1 1 0;min-height:0;background:var(--red);border-radius:14px;padding:8px;box-shadow:var(--up);display:flex}
-.leaf{flex:1;background:#fffdf8;color:#2a141a;padding:18px 16px;border-radius:8px;display:flex;flex-direction:column;text-align:center}
-.leaf li{display:block;font:700 24px/1.25 "Old Standard TT",Georgia,serif;padding:10px 0;border-color:#e3d3d5;overflow-wrap:anywhere}.leaf small{display:block;font:14px/1.5 "Be Vietnam Pro",sans-serif;color:#6e565d}.leaf .soft2{margin-top:12px}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:12}#toast.on{opacity:1}
 
 /* Bàn phím đang mở hoặc màn hình rất thấp: nhường chỗ cho bài */
@@ -178,4 +174,16 @@ label.ck{display:flex;gap:7px;align-items:center;font-size:14px}label.ck input{w
 .say2{display:flex;gap:8px;margin:0}.say2 input{flex:1;min-width:0}.say2 button{flex:none;width:48px;padding:0;display:grid;place-items:center}.say2 .ic{width:20px;height:20px}
 .dots{display:flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:dot 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dot{50%{opacity:.25}}
 .kh{color:var(--link)}
-.lvs .off{color:var(--soft);display:flex;align-items:center;justify-content:center;gap:5px}.lvs .off .ic{width:14px;height:14px;flex:none}@media(max-width:350px){.lvs .off{gap:3px}.lvs .off .ic{width:12px;height:12px}}#cp:has(.fix){align-items:center;justify-content:space-between}
+.seg .off{color:var(--soft);display:flex;align-items:center;justify-content:center;gap:5px}.seg .off .ic{width:14px;height:14px;flex:none}@media(max-width:350px){.seg .off{gap:3px}.seg .off .ic{width:12px;height:12px}}#cp:has(.fix){align-items:center;justify-content:space-between}
+/* Nhập tên khi vào */
+[data-view=ten] :is(header,nav,#bot){display:none}.gate{justify-content:center;gap:16px;padding:24px 20px}.gate:has(.body){justify-content:flex-start}.gt{display:grid;gap:6px;justify-items:center;text-align:center}.gt h2{font-size:22px}
+.ng{display:flex;width:100%;min-height:48px;margin-bottom:8px;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;break-inside:avoid}
+#who{position:absolute;top:14px;left:12px;max-width:62%;min-height:40px;padding:4px 13px 4px 10px;gap:7px;border-radius:20px;border-color:rgba(255,255,255,.35);background:rgba(20,10,40,.6);color:#fff;font-size:14px}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#who .ic{width:18px;height:18px}
+
+/* Khung nhắc trỏ vào nút bot */
+#tip{position:absolute;top:72px;right:12px;z-index:6;min-height:42px;padding:8px 16px;border:0;border-radius:14px;background:#fff;color:#7a1024;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:tip 1.2s ease-in-out infinite}#tip::before{content:"";position:absolute;top:-8px;right:15px;border:solid transparent;border-width:0 8px 9px;border-bottom-color:#fff}@keyframes tip{50%{transform:translateY(5px)}}
+
+/* Danh sách tiêu đề: 4 khải một trang */
+.four li:nth-child(4n){break-after:column;border-bottom:0}
+.four:is(.f1,.f2,.f3,.f4) li{padding:7px 0;gap:10px}.four:is(.f1,.f2,.f3,.f4) .t{font-size:14.5px;line-height:1.3}.four:is(.f1,.f2,.f3,.f4) .soft{font-size:13px;line-height:1.35}
+.four:is(.f2,.f3) .soft{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.four.f3 .soft{-webkit-line-clamp:1}.four.f4 .soft{display:none}.four:is(.f3,.f4) li{padding:5px 0}
