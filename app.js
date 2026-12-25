@@ -125,12 +125,21 @@ const scene = () => {
   <path d="M262 72l-9-5M258 80l-10-1M266 64l-6-8" stroke="#c2344c" stroke-width="2.500" stroke-linecap="round"/>
   ${[...Array(12).keys()].map(i => { const a = (-168 + i * 14.2) * Math.PI / 180; return `<g>${star(293 + Math.cos(a) * 31, 82 + Math.sin(a) * 34, .85).replace('#ffe27a', '#fff" stroke="#c98f25" stroke-width="1.500')}</g>`; }).join('')}
   </svg>`; };
+// Đợt 2 và 3 khóa đến khi thi đúng cả 22 tiêu đề.
+const LOCKED = ['dien-cho', 'thuoc-long', 'on-lai'], shut = h => !S.e1 && LOCKED.includes(h);
+const locks = () => document.querySelectorAll('nav a').forEach(a => {
+  const u = a.querySelector('use'), h = a.getAttribute('href').slice(1); u.dataset.i ||= u.getAttribute('href');
+  u.setAttribute('href', shut(h) ? '#i-khoa' : u.dataset.i); shut(h) ? a.setAttribute('aria-label', a.textContent.trim() + ', đang khóa') : a.removeAttribute('aria-label');
+});
+function locked() {
+  app.innerHTML = `<div class="wrap"><div class="body"><div class="box">${ic('khoa', 'medal')}<h2>Phần này đang khóa</h2><p>Thi đúng cả 22 tiêu đề ở đợt 1 thì đợt 2 và đợt 3 sẽ mở.</p><p class="soft">Điểm thi cao nhất của bạn: ${S.best1 || 0} / ${N}</p><div class="row"><a class="btn main" href="#tieu-de">Vào đợt 1</a></div></div></div></div>`;
+}
 function home() {
   const next = !S.e1 ? ['#tieu-de', S.best1 ? 'Học tiếp' : 'Bắt đầu học'] : done2() < N ? ['#dien-cho', 'Học tiếp'] : done3() < TOTAL ? ['#thuoc-long', 'Học tiếp'] : ['#sach', 'Mở sách sự sống'];
-  const d = due().length, p = Math.floor(((S.e1 ? 1 : 0) + done2() / N + done3() / TOTAL) / 3 * 100);
+  const d = S.e1 ? due().length : 0, p = Math.floor(((S.e1 ? 1 : 0) + done2() / N + done3() / TOTAL) / 3 * 100);
   const steps = [['#tieu-de', 'Thuộc tiêu đề', 'Nhớ tên 22 đoạn', S.e1 ? N : Math.min(N, S.best1 || 0), N, !!S.e1], ['#dien-cho', 'Điền chỗ trống', 'Điền từ còn thiếu', done2(), N, done2() === N], ['#thuoc-long', 'Từng câu từng chữ', `Viết lại ${TOTAL} câu`, done3(), TOTAL, done3() === TOTAL]];
   const now = steps.findIndex(x => !x[5]), left = steps.filter(x => !x[5]).length;
-  const step = ([h, t, sub, n, m, ok], i) => `<li class="${ok ? 'past' : i === now ? 'now' : ''}"><a class="step" href="${h}"${i === now ? ' aria-current="step"' : ''}><span class="node">${ok ? ic('dau') : i + 1}</span><span class="st"><b>${t}</b><small>${ok ? 'Đã hoàn thành' : sub}</small>${!ok && (n || i === now) ? bar(n / m) : ''}</span><span class="ct"><b>${n}</b>/${m}</span>${ic('toi', 'go')}</a></li>`;
+  const step = ([h, t, sub, n, m, ok], i) => `<li class="${ok && !shut(h.slice(1)) ? 'past' : i === now ? 'now' : ''}${shut(h.slice(1)) ? ' lock' : ''}"><a class="step" href="${h}"${i === now ? ' aria-current="step"' : ''}><span class="node">${shut(h.slice(1)) ? ic('khoa') : ok ? ic('dau') : i + 1}</span><span class="st"><b>${t}</b><small>${shut(h.slice(1)) ? 'Xong đợt 1 mới mở' : ok ? 'Đã hoàn thành' : sub}</small>${!ok && (n || i === now) ? bar(n / m) : ''}</span><span class="ct"><b>${n}</b>/${m}</span>${ic('toi', 'go')}</a></li>`;
   app.innerHTML = `<div class="hero">${scene()}</div>
   <div class="wrap home"><div class="row sp hd"><div><h2>Lộ trình</h2><small>${left ? `Đợt ${now + 1} trong 3` : 'Đã xong cả ba đợt'}</small></div><div class="ring" role="img" aria-label="Hoàn thành ${p}%"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20.500"/><circle cx="24" cy="24" r="20.500" pathLength="100" stroke-dasharray="${p} 100"/></svg><b>${p}%</b></div></div><ol class="road">${steps.map(step).join('')}</ol><div class="row acts cta"><a class="btn main" href="${next[0]}">${next[1]}</a>${d ? `<a class="btn" href="#on-lai" aria-label="Ôn lại ${d} câu tới hạn">${ic('on')}Ôn ${d} câu</a>` : ''}</div></div>`;
 }
@@ -177,12 +186,12 @@ let m1 = 'hoc', covered = false, q1;
 const cnt = () => Math.max(1, Math.min(N, S.n1 || N));
 const pool = () => S.r1 ? shuffle([...Array(N).keys()]).slice(0, cnt()) : [...Array(cnt()).keys()];
 // Đang thi mà rời đi thì phải bỏ bài: hỏi trước, đồng ý mới cho đi.
-const inExam = () => !!S.d1 && Object.values(S.d1.a).some(v => v.trim());
+const wrote = () => Object.values(S.d1?.a || {}).filter(v => v.trim()).length, inExam = () => !!S.d1;
 function quit(go) {
   const end = () => { if (S.d1) { S.d1 = null; save(); } go(); };
   if (!inExam()) return end();
-  const n = Object.values(S.d1.a).filter(v => v.trim()).length;
-  const e = sheet('Bỏ bài thi?', `<p>Bạn đang làm dở bài thi, đã viết ${n} / ${S.d1.order.length} tiêu đề.</p><p><b>Nếu rời đi, bài này sẽ mất hết</b> và lần sau vào thi phải làm lại từ đầu.</p>`, '<button id="qt">Bỏ bài, rời đi</button><button class="main" id="st">Làm tiếp</button>');
+  const n = wrote();
+  const e = sheet('Bỏ bài thi?', `<p>Bạn đang làm bài thi, đã viết ${n} / ${S.d1.order.length} tiêu đề.</p><p><b>Nếu rời đi, bài này sẽ mất hết</b> và lần sau vào thi phải làm lại từ đầu.</p>`, '<button id="qt">Bỏ bài, rời đi</button><button class="main" id="st">Làm tiếp</button>');
   $('#st').onclick = e.shut; $('#qt').onclick = () => { e.remove(); end(); }; $('#st').focus();
 }
 function titles() {
@@ -190,7 +199,7 @@ function titles() {
   const n = cnt();
   app.innerHTML = `<div class="wrap"><div class="top">${seg('m1', [['hoc', 'Học'], ['luyen', 'Luyện'], ['thi', 'Thi']], m1)}${m1 === 'hoc' ? `<button class="pick" id="cv">${covered ? 'Hiện tất cả' : 'Che tiêu đề để tự nhớ'}</button>` : `<button class="pick" id="op"><span>${n} tiêu đề, ${S.r1 ? 'ngẫu nhiên' : `đoạn 1 đến ${n}`}</span>${ic('toi', 'down')}</button>`}</div><div id="p" class="body"></div></div>`;
   onSeg('m1', v => { if (v === 'thi' && inExam()) return; quit(() => { m1 = v; q1 = null; titles(); }); });
-  if ($('#op')) $('#op').onclick = () => inExam() ? quit(() => { titles(); options(); }) : options();
+  if ($('#op')) $('#op').onclick = () => wrote() ? quit(() => { titles(); options(); }) : options();
   ({ hoc: t1study, luyen: t1quiz, thi: t1exam })[m1]();
 }
 function options() {
@@ -230,9 +239,9 @@ function t1exam() {
   d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e); e.oninput = () => { d.a[i] = e.value; save(); }; e.onkeydown = x => { if (x.key === 'Enter' && !x.isComposing) $('#t' + d.order[d.order.indexOf(i) + 1])?.focus(); }; });
   $('#go').onclick = () => {
     let n = 0; d.order.forEach(i => { const e = $('#t' + i), ok = loose(e.value) === loose(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (!ok) $('#f' + i).textContent = BOOK[i].t; });
-    S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; if (n === N) S.e1 ||= today(); save();
+    S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; if (n === N) S.e1 ||= today(); save(); locks();
     pg.draw(); $('#go').textContent = 'Thi lại'; $('#go').onclick = titles;
-    if (!enroll()) { sheet(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Đóng tấm này để xem lại những ô đỏ, rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Tăng thêm số tiêu đề rồi thi tiếp.' : 'Bạn đã qua đợt 1.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : ''); }
+    if (!enroll()) { sheet(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Đóng tấm này để xem lại những ô đỏ, rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Tăng thêm số tiêu đề rồi thi tiếp.' : 'Bạn đã qua đợt 1. Đợt 2 và đợt 3 đã mở.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : ''); }
   };
 }
 
@@ -475,7 +484,7 @@ const NAMES = { 'tieu-de': '22 tiêu đề', 'dien-cho': 'Điền chỗ trống'
 const startReview = () => { review = due(); if (!review.length) { review = null; location.replace('#'); return; } [S.ch, S.vs] = review[0].split(':').map(Number); show = 'kin'; verses(); };
 function route() {
   const h = location.hash.slice(1); self.speechSynthesis?.cancel(); if (h !== 'on-lai') review = null; hard = false; opened = ''; if (h === 'thuoc-long') { show = 'doc'; if (!done3()) S.ch = S.vs = 1; }
-  ({ 'tieu-de': titles, 'dien-cho': blanks, 'thuoc-long': verses, 'on-lai': startReview, doc: read, sach: book }[h] || home)(); document.getElementById('tt').textContent = NAMES[h] || 'Trang đầu'; document.getElementById('phone').dataset.view = NAMES[h] ? h : 'dau';
+  locks(); (shut(h) ? locked : { 'tieu-de': titles, 'dien-cho': blanks, 'thuoc-long': verses, 'on-lai': startReview, doc: read, sach: book }[h] || home)(); document.getElementById('tt').textContent = NAMES[h] || 'Trang đầu'; document.getElementById('phone').dataset.view = NAMES[h] ? h : 'dau';
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0);
 }
 // Bàn phím điện thoại mở ra thì khung co lại theo phần còn nhìn thấy.
@@ -490,6 +499,7 @@ addEventListener('hashchange', () => {
   if (inExam()) history.pushState(null, '', '#tieu-de');
   quit(() => { if (location.hash === to) route(); else location.hash = to; });
 });
+if (!wrote()) S.d1 = null;
 if (inExam()) history.replaceState(null, '', '#tieu-de'); // tải lại trang giữa bài thi thì vào thẳng bài đang làm
 route();
 // Mở trang hoặc có mạng lại thì lấy bản mới; chỉ vẽ lại khi không cắt ngang bài đang làm.

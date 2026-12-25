@@ -158,3 +158,4 @@ label.ck{display:flex;gap:7px;align-items:center;font-size:14px}label.ck input{w
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(hover:none){button:hover:not(.main,[aria-pressed=true],.done){background:var(--bg)}.main:hover{background:var(--red)}}
 @media(max-width:350px){.seg button,.lvs button{font-size:13.5px;padding-inline:2px;white-space:nowrap}.seg{gap:4px}label.ck{font-size:13px}.acts button{padding-inline:10px}}
+.lock .st,.lock .ct,.lock .go{opacity:.62}
