@@ -5,12 +5,15 @@ const norm = s => s.normalize('NFC').toLowerCase().replace(/nầy/g, 'này');
 const so = s => s.replace(/(?<![\d:])(\d{1,2})(?![\d:])/g, (m, d) => SO[+d] || m); // 7 ngôi sao = bảy ngôi sao
 const STOP = new Set('là gì của và có không cho tôi mình bạn thì mà ở ai nào sao như thế này được các những một trong với hãy đi vậy à nhé câu đoạn khải huyền chương nói về bot ơi hỏi biết ra đến người la gi cua va co khong toi minh ban thi ma nao nhu the nay duoc cac nhung mot voi hay di cau doan khai huyen chuong noi ve hoi biet nguoi'.split(' '));
 const grams = s => { const w = s.match(/[\p{L}\p{N}]+/gu) || [], a = w.filter(x => !STOP.has(x)); for (let i = 1; i < w.length; i++) if (!STOP.has(w[i]) && !STOP.has(w[i - 1])) a.push(w[i - 1] + ' ' + w[i]); return a; };
+// Chữ người ta hay hỏi -> chữ dùng trong bản 1925.
+const SYN = [['màu', 'sắc'], ['mau gi', 'sac'], ['vương miện', 'mão triều thiên'], ['quỷ', 'ma quỉ satan'], ['satan', 'sa tan'], ['số 666', 'sáu trăm sáu mươi sáu'], ['666', 'sáu trăm sáu mươi sáu'], ['144000', 'mười bốn vạn bốn ngàn'], ['144.000', 'mười bốn vạn bốn ngàn'], ['thiên thần', 'thiên sứ'], ['nhà thờ', 'hội thánh'], ['kèn', 'loa'], ['đàn bà', 'người đàn bà mặt trời'], ['chúa giê su', 'đức chúa jêsus christ']];
+const more = q => SYN.filter(([a]) => q.includes(a)).map(x => x[1]).join(' ');
 export function makeSearch(BOOK) {
   const V = BOOK.flatMap((b, i) => b.v.map((t, j) => ({ c: i + 1, n: j + 1, t })));
   const index = f => { const df = new Map(), docs = V.map(v => { const tf = new Map(), g = grams(f(norm(v.t))); g.forEach(x => tf.set(x, (tf.get(x) || 0) + 1)); tf.forEach((_, x) => df.set(x, (df.get(x) || 0) + 1)); return { tf, len: g.length }; }); return { df, docs, avg: docs.reduce((a, d) => a + d.len, 0) / docs.length }; };
   const toned = index(s => s), plain = index(flat);
   const bm = (q, max) => {
-    const raw = norm(q), bare = flat(raw) === raw, lq = bare ? flat(so(raw)) : so(raw), ix = bare ? plain : toned, qs = [...new Set(grams(lq))];
+    const raw = (x => x + ' ' + more(x))(norm(q)), bare = flat(norm(q)) === norm(q), lq = bare ? flat(so(raw)) : so(raw), ix = bare ? plain : toned, qs = [...new Set(grams(lq))];
     return V.map((v, i) => { const d = ix.docs[i]; let s = 0; for (const x of qs) { const f = d.tf.get(x); if (!f) continue; const k = ix.df.get(x); s += Math.log(1 + (V.length - k + .5) / (k + .5)) * f * 2.2 / (f + 1.2 * (.25 + .75 * d.len / ix.avg)) * (x.includes(' ') ? 1.5 : 1); } return { v, s }; })
       .filter(x => x.s > 1.5).sort((a, b) => b.s - a.s).slice(0, max).map(x => x.v);
   };
@@ -21,6 +24,6 @@ export function makeSearch(BOOK) {
     return out;
   };
   // q: câu hỏi; prev: câu hỏi trước, dùng khi câu này ngắn hoặc không tự tìm ra gì.
-  return (q, prev = '') => { let r = refs(q), b = bm(q, r.length ? 3 : 8); if (!r.length && prev && (b.length < 2 || q.split(/\s+/).length < 7)) { r = refs(prev); b = [...b, ...bm(prev, 4)]; }
+  return (q, prev = '') => { let r = refs(q), b = bm(q, r.length ? 4 : 16); if (!r.length && prev && (b.length < 2 || q.split(/\s+/).length < 7)) { r = refs(prev); b = [...b, ...bm(prev, 4)]; }
     return [...new Set([...r.slice(0, 32), ...b])]; };
 }
