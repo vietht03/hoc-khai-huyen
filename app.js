@@ -351,12 +351,18 @@ function t1quiz() {
 }
 function t1exam() {
   S.d1 ||= { order: pool(), a: {} }; const d = S.d1, M = d.order.length; d.order.sort((a, b) => a - b); // luôn theo thứ tự đoạn, kể cả bài dở của bản cũ
-  $('#p').innerHTML = `<div class="pg exam"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt; dùng từ đồng nghĩa vẫn được tính. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'} Rời phần thi là phải làm lại từ đầu.</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><input id="t${i}" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
-  const pg = pager($('.pg'));
-  d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e); e.oninput = () => { d.a[i] = e.value; save(); }; e.onkeydown = x => { if (x.key === 'Enter' && !x.isComposing) $('#t' + d.order[d.order.indexOf(i) + 1])?.focus(); }; });
+  $('#p').innerHTML = `<div class="pg exam"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt; dùng từ đồng nghĩa vẫn được tính. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'} Rời phần thi là phải làm lại từ đầu.</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><textarea id="t${i}" class="td" rows="1" enterkeyhint="next" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}></textarea><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
+  // Ô cao dần theo chữ: dài quá thì xuống dòng. Enter sang ô kế, không chèn dòng mới (bàn phím điện thoại có khi chỉ báo qua input).
+  const grow = e => { e.style.height = 'auto'; e.style.height = e.scrollHeight + e.offsetHeight - e.clientHeight + 'px'; }, next = i => $('#t' + d.order[d.order.indexOf(i) + 1])?.focus();
+  d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e);
+    e.oninput = () => { const br = e.value.includes('\n'); if (br) e.value = e.value.replace(/\s*\n\s*/g, ' ').trimEnd(); d.a[i] = e.value; save(); grow(e); if (br) setTimeout(next, 0, i); };
+    e.onkeydown = x => { if (x.key === 'Enter' && !x.isComposing) { x.preventDefault(); next(i); } }; });
+  const fit = () => $$('.td').forEach(grow); fit(); let w = 0;
+  new ResizeObserver(([x]) => { if (x.contentRect.width !== w) { w = x.contentRect.width; fit(); } }).observe($('.pg')); // xoay máy thì đo lại
+  const pg = pager($('.pg')); document.fonts?.ready.then(() => { fit(); pg.draw(); });
   $('#go').onclick = () => {
     let n = 0; d.order.forEach(i => { const e = $('#t' + i), typed = e.value.normalize('NFC').replace(new RegExp(`^\\s*khải\\s*${i + 1}(?!\\d)\\s*[:.,-]?\\s*`, 'iu'), ''), ok = gist(typed) === gist(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (loose(typed) !== loose(BOOK[i].t)) $('#f' + i).textContent = (ok ? 'Đáp án gốc: ' : '') + BOOK[i].t; });
-    S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; $('.exam').classList.remove('exam'); if (n === N) S.e1 ||= today(); save(); locks();
+    S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; $('.exam').classList.remove('exam'); if (n === N) S.e1 ||= today(); save(); locks(); place();
     pg.draw(); $('#go').textContent = 'Thi lại'; $('#go').onclick = titles;
     if (!finish()) { pop(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Xem lại những ô đỏ, học thêm rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Giờ thi đủ 22 tiêu đề nhé.' : 'Bạn đã qua đợt 1. Đợt 2 đã mở.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : '<button class="main" id="xl">Xem lại bài</button>', n === M ? 'dau' : 'on'); if ($('#xl')) $('#xl').onclick = $('.sheet').shut; }
   };
@@ -651,20 +657,28 @@ function chat() {
   };
   chat.draw = draw; e.querySelector('.say2').onsubmit = x => { x.preventDefault(); go(inp.value); }; draw(); if (matchMedia('(hover:hover)').matches) inp.focus();
 }
-// Nút Sa-tan nổi trên mọi trang: kéo đi đâu cũng được (hoặc phím mũi tên), nhớ chỗ theo tỉ lệ khung. Chạm thì mở khung hỏi.
+// Nút Sa-tan nổi trên mọi trang: vừa vào thì nằm ngay dưới nút Cài đặt; kéo đi đâu cũng được (hoặc phím mũi tên), kể cả đè lên nút Cài đặt. Chạm thì mở khung hỏi.
+// spot = chỗ theo tỉ lệ khung, null là chưa dời đi đâu. Chỉ ai bật Bot đứng yên mới được nhớ chỗ đã kéo cho lần vào sau.
 const bot = document.getElementById('bot'), phone = document.getElementById('phone'), BKEY = KEY + '-bot';
-let spot = get(BKEY);
-const place = () => { if (!spot) return; bot.style.right = 'auto'; bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px';
-  if (bot.offsetWidth && spot.y * (phone.clientHeight - bot.offsetHeight) < 50) bot.style.left = Math.min(parseFloat(bot.style.left), phone.clientWidth - 52 - bot.offsetWidth) + 'px'; aim(); }; // không che nút Cài đặt ở góc phải trên
+let spot = null;
+const place = () => {
+  if (!bot.offsetWidth) return; bot.style.right = 'auto';
+  if (spot) { bot.style.left = spot.x * (phone.clientWidth - bot.offsetWidth) + 'px'; bot.style.top = spot.y * (phone.clientHeight - bot.offsetHeight) + 'px'; }
+  else { const g = document.getElementById('cog'), w = bot.offsetWidth, x = Math.min(phone.clientWidth - w, g.offsetLeft + (g.offsetWidth - w) / 2), y0 = g.offsetTop + g.offsetHeight + 4, hit = over('.top button, .top a'); let y = y0; while (y < y0 + 200 && hit(x, y)) y += 4; // vướng hàng tab thì lùi xuống ngay dưới hàng tab
+    bot.style.left = x + 'px'; bot.style.top = (y < y0 + 200 ? y : y0) + 'px'; }
+  aim(); };
+// Đo phần diện tích bot đè lên các nút, ô nhập trong khung khi đứng ở (x, y).
+function over(what = 'button:not(#bot,#tip),a,input,textarea,label') {
+  const o = phone.getBoundingClientRect(), w = bot.offsetWidth, hard = [...phone.querySelectorAll(what)].map(e => e.getBoundingClientRect()).filter(r => r.width);
+  return (x, y) => hard.reduce((n, r) => n + Math.max(0, Math.min(x + w, r.right - o.left - phone.clientLeft) - Math.max(x, r.left - o.left - phone.clientLeft)) * Math.max(0, Math.min(y + w, r.bottom - o.top - phone.clientTop) - Math.max(y, r.top - o.top - phone.clientTop)), 0);
+}
 const moveBot = (x, y) => { const w = phone.clientWidth - bot.offsetWidth, h = phone.clientHeight - bot.offsetHeight, lim = v => Math.max(0, Math.min(1, v)); spot = { x: lim(x / w), y: lim(y / h) }; place(); };
 // Cứ 45 giây Sa-tan tự trượt một đoạn dọc mép trái hoặc phải (mép đang gần nhất), không ra giữa màn hình, không đè lên nút bấm; hết chỗ trống thì đứng yên. Chỗ tự bay tới không lưu, chỉ lưu chỗ người dùng kéo.
 let fly = 0; const roam = () => { clearInterval(fly); fly = setInterval(hop, 45000); };
 const quiet = () => uid === null || document.hidden || !bot.offsetWidth || bot.matches('.keo') || $('.sheet') || document.activeElement?.matches('input:not([type=checkbox]),textarea'); // đang gõ, đang mở hộp hay đang thi thì im
 function hop() {
   if (S.still || quiet() || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const o = phone.getBoundingClientRect(), w = bot.offsetWidth, x0 = bot.offsetLeft, y0 = bot.offsetTop, X = phone.clientWidth - w, Y = phone.clientHeight - w;
-  const hard = [...phone.querySelectorAll('button:not(#bot,#tip),a,input,textarea,label')].map(e => e.getBoundingClientRect()).filter(r => r.width);
-  const cost = (x, y) => hard.reduce((n, r) => n + Math.max(0, Math.min(x + w, r.right - o.left - phone.clientLeft) - Math.max(x, r.left - o.left - phone.clientLeft)) * Math.max(0, Math.min(y + w, r.bottom - o.top - phone.clientTop) - Math.max(y, r.top - o.top - phone.clientTop)), 0);
+  const w = bot.offsetWidth, x0 = bot.offsetLeft, y0 = bot.offsetTop, X = phone.clientWidth - w, Y = phone.clientHeight - w, cost = over();
   const x = x0 < X / 2 ? 4 : X - 4, free = []; for (let y = 4; y <= Y - 4; y += 4) if (!cost(x, y)) free.push(y);
   const far = (lo, hi) => free.filter(y => Math.abs(y - y0) >= lo && Math.abs(y - y0) <= hi), ys = [far(70, 220), far(40, 1e4)].find(l => l.length); if (!ys) return;
   bot.style.right = 'auto'; bot.style.left = x0 + 'px'; bot.style.top = y0 + 'px'; void bot.offsetWidth; bot.classList.add('bay'); moveBot(x, ys[Math.random() * ys.length | 0]);
@@ -807,6 +821,7 @@ addEventListener('hashchange', () => {
 });
 { const old = get(KEY), { cur, list } = people(); // bản cũ đã ghi tên thì vào thẳng bằng tên đó
   if (!list.length && tidy(old?.name || '')) enter(tidy(old.name)); else if (list.some(x => x.id === cur)) open(cur); }
+if (S.still) spot = get(BKEY);
 if (inExam()) history.replaceState(null, '', '#tieu-de'); // tải lại trang giữa bài thi thì vào thẳng bài đang làm
 route();
 // Mở trang hoặc có mạng lại thì lấy bản mới; chỉ vẽ lại khi không cắt ngang bài đang làm.
