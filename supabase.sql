@@ -196,3 +196,60 @@ begin
 end $$;
 revoke execute on function public.kh_bot_hit(text) from public, anon, authenticated;
 grant execute on function public.kh_bot_hit(text) to service_role;
+
+-- Người học và lượt thi: ai đặt tên trên web cũng được ghi, không cần vào tổ. Xem ở Supabase > Table Editor > kh_users, kh_exams.
+-- id do máy người học tự sinh ngẫu nhiên. p1: số tiêu đề đúng nhiều nhất, p2: số khải đạt lv2, p3: số câu thuộc lv3.
+create table if not exists public.kh_users (
+  id uuid primary key,
+  name text not null,
+  p1 int not null default 0,
+  p2 int not null default 0,
+  p3 int not null default 0,
+  exams int not null default 0,
+  created_at timestamptz not null default now(),
+  seen_at timestamptz not null default now()
+);
+-- lv 1: thi tiêu đề; lv 2: điền chỗ trống (ch: khải, level: tb hoặc kho); lv 3: viết lại một câu (ch: khải, vs: câu, đúng là 1/1).
+create table if not exists public.kh_exams (
+  id uuid primary key,
+  user_id uuid not null references public.kh_users on delete cascade,
+  lv int not null,
+  ch int,
+  vs int,
+  level text,
+  score int not null,
+  total int not null,
+  at timestamptz not null default now()
+);
+create index if not exists kh_exams_user on public.kh_exams (user_id);
+alter table public.kh_users enable row level security;
+alter table public.kh_exams enable row level security;
+revoke all on public.kh_users, public.kh_exams from public, anon, authenticated;
+
+-- Ghi tên, tiến độ và các lượt thi chưa gửi. Lượt nào sai dạng thì bỏ qua, gửi trùng thì không ghi thêm. ago: đã thi cách đây mấy mili giây.
+create or replace function public.to_log(p_id uuid, p_name text, p_p1 int, p_p2 int, p_p3 int, p_exams jsonb default '[]') returns json
+language plpgsql security definer set search_path = '' as $$
+declare nm text := btrim(coalesce(p_name, ''));
+begin
+  if p_id is null or char_length(nm) not between 1 and 60 then return json_build_object('error', 'name'); end if;
+  if jsonb_typeof(p_exams) is distinct from 'array' or octet_length(p_exams::text) > 50000 then return json_build_object('error', 'state'); end if;
+  if not exists (select 1 from public.kh_users where id = p_id) and (select count(*) from public.kh_users) >= 5000 then return json_build_object('error', 'full'); end if;
+  insert into public.kh_users as u (id, name, p1, p2, p3)
+    values (p_id, nm, greatest(0, least(22, coalesce(p_p1, 0))), greatest(0, least(22, coalesce(p_p2, 0))), greatest(0, least(405, coalesce(p_p3, 0))))
+    on conflict (id) do update set name = excluded.name, p1 = excluded.p1, p2 = excluded.p2, p3 = excluded.p3, seen_at = now();
+  if (select count(*) from public.kh_exams where user_id = p_id) < 5000 then
+    insert into public.kh_exams (id, user_id, lv, ch, vs, level, score, total, at)
+      select (e->>'id')::uuid, p_id, (e->>'lv')::int, (e->>'ch')::int, (e->>'vs')::int, left(e->>'level', 10), (e->>'score')::int, (e->>'total')::int,
+        now() - least(coalesce((e->>'ago')::bigint, 0), 31536000000) * interval '1 millisecond'
+      from jsonb_array_elements(p_exams) e
+      where case when jsonb_typeof(e) = 'object' then coalesce(e->>'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and coalesce(e->>'lv', '') ~ '^[123]$'
+        and coalesce(e->>'ch', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'vs', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'score', '') ~ '^[0-9]{1,5}$'
+        and coalesce(e->>'total', '') ~ '^[0-9]{1,5}$' and coalesce(e->>'ago', '0') ~ '^[0-9]{1,15}$' else false end
+      on conflict (id) do nothing;
+  end if;
+  update public.kh_users set exams = (select count(*) from public.kh_exams where user_id = p_id) where id = p_id;
+  return json_build_object('ok', true);
+end $$;
+revoke execute on function public.to_log(uuid, text, int, int, int, jsonb) from public, authenticated;
+grant execute on function public.to_log(uuid, text, int, int, int, jsonb) to anon;
+notify pgrst, 'reload schema';

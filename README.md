@@ -2,7 +2,7 @@
 
 Trang học thuộc sách Khải Huyền, Kinh Thánh tiếng Việt bản 1925, gồm ba đợt: 22 tiêu đề, điền chỗ trống, từng câu từng chữ.
 
-Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. Vừa vào thì nhập tên, mỗi tên có một tiến độ riêng. Tiến độ lưu trên trình duyệt của từng máy; nếu vào tổ thì lưu thêm ở máy chủ.
+Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. Vừa vào thì nhập tên, mỗi tên có một tiến độ riêng. Tiến độ lưu trên trình duyệt của từng máy; tên, tiến độ tóm tắt và điểm từng lần thi được gửi về Supabase; vào tổ thì lưu thêm toàn bộ tiến độ.
 
 - `data.js`: 405 câu và tiêu đề 22 đoạn (sửa tiêu đề ở đây)
 - `app.js`: phần học, luyện, thi
@@ -14,11 +14,15 @@ Giao diện nằm gọn trong một khung điện thoại (390 × 780), không c
 
 ## Dùng chung cho cả tổ (tùy chọn)
 
-Mặc định tiến độ chỉ lưu trên máy. Muốn dùng chung qua Supabase:
+Để trống `config.js` thì mọi thứ chỉ lưu trên máy. Muốn dùng chung qua Supabase:
 
 1. Tạo dự án trên supabase.com, mở SQL Editor, dán cả `supabase.sql` rồi nhấn Run.
 2. Điền địa chỉ dự án và khóa công khai (publishable hoặc anon) vào `config.js`. Không bao giờ dùng khóa secret hay service_role.
 3. Mở web, bấm vào tên ở góc trên trang đầu > Tổ của tôi > Lập tổ mới, rồi gửi mã tổ cho mọi người.
+
+## Xem ai đã đặt tên, ai đã thi
+
+Supabase > Table Editor: `kh_users` (mỗi người một dòng: tên, tiến độ, số lần thi) và `kh_exams` (mỗi lần thi một dòng). Chỉ người quản lý dự án xem được. Cột `seen_at` là lần online gần nhất. Xem nhanh theo giờ Việt Nam: chạy `./xem-nguoi-hoc.sh`. Tên gửi lên lúc đặt tên, đổi tên, mở trang và mỗi lần chấm bài.
 
 ## Bot Khó Tính (tùy chọn)
 
