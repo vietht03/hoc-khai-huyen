@@ -50,6 +50,67 @@ const plain = s => s.normalize('NFC').replace(/[“”„«»]/g, '"').replace(/
 const same = (a, b) => tone(plain(a).toLowerCase()) === tone(plain(b).toLowerCase());
 const fits = (g, t = g.value) => same(t.trim(), g.dataset.w);
 const loose = s => tone(plain(s).replace(/thứ\s+(1(?!\d)|nhứt(?!\p{L}))/giu, 'thứ nhất').replace(/sa[\s-]tan(?!\p{L})/giu, 'satan').replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(\d)\s*(nghìn|ngàn)(?!\p{L})/giu, '$1000').replace(/(?<!\d)7(?!\d)/g, 'bảy').replace(/(?<!\p{L})đct(?!\p{L})/giu, 'Đức Chúa Trời').toLowerCase()).replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+// Thi lv1 chấm nhẹ tay: mỗi dòng là một nhóm từ được coi như nhau (muốn thêm thì ghi vào đây). Các từ đệm trong BO có hay thiếu đều được.
+const BO = new RegExp(`(?<= )(${['sự', 'các', 'những', 'của'].map(loose).join('|')}) `, 'g'), DONG = `satan, ma quỷ, ma quỉ, quỷ, quỉ, quỷ satan, ác quỷ, quỷ dữ, quỷ vương
+phá hủy, hủy diệt, tiêu diệt, phá hoại, hủy hoại, hủy phá, diệt
+thịnh nộ, thạnh nộ, cơn thịnh nộ, cơn thạnh nộ, phẫn nộ, cơn giận, giận dữ, thịnh nộ của đức chúa trời, thạnh nộ của đức chúa trời, cơn thịnh nộ của đức chúa trời
+bát, chén
+mặc thị, khải thị, mặc khải
+giăng, gioan
+trong đảo, trên đảo, ở đảo, tại đảo, ở trên đảo
+bát mô, pát mô, patmos
+thư, bức thư, lá thư, thơ
+gửi đến, gởi đến, gửi cho, gởi cho, gửi tới, gởi tới, gửi, gởi
+sứ giả, thiên sứ, thiên thần, sứ thần
+hội thánh, giáo hội
+ngôi, ngai, ngôi báu, ngai vàng
+đức chúa trời, chúa trời, thiên chúa
+cấu trúc, cơ cấu, kết cấu, cấu tạo
+thần linh, thuộc linh, tâm linh
+và, với, cùng, cùng với
+sách, quyển sách, cuốn sách
+đóng bởi, đóng bằng, được đóng bởi, bị đóng bởi, niêm phong bởi, niêm phong bằng, được niêm phong bởi, bị niêm phong bởi
+ấn, dấu, dấu ấn, con dấu
+phán xét, phán xử, xét xử, đoán xét
+ngôi sao, vì sao, sao
+trời trước, trời cũ
+bỏ đạo, bội đạo, phản đạo, chối đạo
+chi phái, chi tộc, bộ tộc
+y sơ ra ên, israel
+sáng tạo, tạo dựng, dựng nên, tạo nên
+cuối cùng, sau cùng, sau chót
+tiếng loa, tiếng kèn, loa, kèn
+châu chấu, cào cào
+vực sâu, vực thẳm
+phạm tội, có tội
+đến từ, tới từ, từ
+trời, thiên đàng, thiên đường
+người chăn chiên, người chăn, người chăn bầy, mục tử
+hai, 2
+chứng nhân, nhân chứng, người làm chứng
+chiến tranh, cuộc chiến tranh, cuộc chiến, trận chiến
+con rồng, rồng
+nhận, nhận lấy, lãnh, mang
+con thú, thú
+trái đầu mùa, quả đầu mùa, hoa quả đầu mùa
+si ôn, zion
+nơi thánh, chỗ thánh, thánh sở
+đền tạm, lều tạm, trại tạm
+chứng cớ, chứng cứ, bằng chứng
+dâm loạn, tà dâm, gian dâm, dâm dục
+giả dối, giả mạo, dối trá, giả
+đám cưới, tiệc cưới, lễ cưới, hôn lễ
+mọi, tất cả, muôn
+dân tộc, sắc tộc, quốc gia
+chiên con, con chiên, cừu con
+tử vì đạo, tử đạo, tuẫn đạo, chết vì đạo
+tham dự vào, tham dự, tham gia, tham gia vào, dự phần, dự phần vào
+sống lại, phục sinh
+lần thứ nhất, lần đầu, lần đầu tiên, thứ nhất
+scj, shincheonji
+thành thánh, thánh thành, thành phố thánh`;
+const bare = s => ` ${loose(s)} `.replace(BO, '').trim(), GOC = new Map(DONG.split('\n').flatMap(l => { const g = l.split(', ').map(bare); return g.map(w => [w, g[0]]); }));
+const DONGRE = new RegExp(`(?<= )(${[...GOC.keys()].sort((a, b) => b.length - a.length).join('|')})(?= )`, 'g'), gist = s => ` ${bare(s)} `.replace(DONGRE, w => GOC.get(w)).trim();
 const toks = s => plain(s).match(/[\p{L}\p{M}\p{N}]+|[^\s\p{L}\p{M}\p{N}]/gu) || [];
 const eq = (a, b) => S.strict ? tone(a) === tone(b) : same(a, b);
 function diff(want, got) {
@@ -73,7 +134,7 @@ const onSeg = (id, fn) => $$('#' + id + ' button').forEach(b => b.onclick = () =
 // Khung cố định, không cuộn: phần dài được chia thành trang ngang, lật bằng nút, vuốt hoặc lăn chuột.
 const COL = 24;
 function pager(el, o = {}) {
-  let p = o.page || 0, n = 1, x0, y0, t0 = 0;
+  let p = o.page || 0, n = 1, x0, y0, t0 = 0, at = null; // at = ô đang gõ
   const bar = document.createElement('div'); bar.className = 'pn';
   bar.innerHTML = `<button aria-label="Trang trước">${ic('toi', 'back')}</button><span aria-live="polite"></span><button aria-label="Trang sau">${ic('toi')}</button>`; el.parentElement.append(bar); // hàng chuyển trang luôn nằm dưới cùng, sau các nút
   const [bp, tx, bn] = bar.children, step = () => el.clientWidth + COL;
@@ -83,14 +144,16 @@ function pager(el, o = {}) {
     bar.hidden = n < 2 && !o.prev && !o.next && !o.label; tx.textContent = [o.label, n > 1 && `trang ${p + 1}/${n}`].filter(Boolean).join(', ');
     bp.disabled = !p && !o.prev; bn.disabled = p === n - 1 && !o.next;
   };
-  const go = (d, edge) => { if (p + d >= 0 && p + d < n) { p += d; draw(); } else if (edge) (d < 0 ? o.prev : o.next)?.(); };
+  const go = (d, edge) => { at = null; if (p + d >= 0 && p + d < n) { p += d; draw(); } else if (edge) (d < 0 ? o.prev : o.next)?.(); };
   const see = x => { p = Math.floor((x.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft + 2) / step()); draw(); };
   bp.onclick = () => go(-1, true); bn.onclick = () => go(1, true);
-  el.addEventListener('focusin', e => see(e.target)); el.onscroll = () => { if (el.scrollTop) el.scrollTop = 0; if (Math.abs(el.scrollLeft - p * step()) > 1) el.scrollLeft = p * step(); };
+  // Bàn phím mở hay đóng làm số trang đổi: chia lại xong thì về đúng trang có ô đang gõ. Tự lật trang thì thôi, gõ tiếp thì quay lại.
+  const keep = () => at && el.contains(at) && el.clientWidth ? see(at) : draw();
+  el.addEventListener('focusin', e => { at = e.target.matches('input,textarea') ? e.target : null; see(e.target); }); el.addEventListener('input', e => { at = e.target; see(at); }); el.onscroll = () => { if (el.scrollTop) el.scrollTop = 0; if (Math.abs(el.scrollLeft - p * step()) > 1) el.scrollLeft = p * step(); };
   el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   el.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1, o.flow); });
   if (!o.still) el.addEventListener('wheel', e => { const d = e.deltaY || e.deltaX; if (e.ctrlKey || Math.abs(d) < 4 || Date.now() - t0 < 350) return; t0 = Date.now(); go(d > 0 ? 1 : -1, false); }, { passive: true });
-  new ResizeObserver(draw).observe(el); document.fonts?.ready.then(draw); draw();
+  new ResizeObserver(keep).observe(el); document.fonts?.ready.then(draw); draw();
   return { draw, see, get page() { return p; } };
 }
 // Tấm phủ kín khung điện thoại, dùng để chọn đoạn, chọn câu và xem kết quả.
@@ -288,11 +351,11 @@ function t1quiz() {
 }
 function t1exam() {
   S.d1 ||= { order: pool(), a: {} }; const d = S.d1, M = d.order.length; d.order.sort((a, b) => a - b); // luôn theo thứ tự đoạn, kể cả bài dở của bản cũ
-  $('#p').innerHTML = `<div class="pg exam"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'} Rời phần thi là phải làm lại từ đầu.</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><input id="t${i}" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
+  $('#p').innerHTML = `<div class="pg exam"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt; dùng từ đồng nghĩa vẫn được tính. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'} Rời phần thi là phải làm lại từ đầu.</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><input id="t${i}" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
   const pg = pager($('.pg'));
   d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e); e.oninput = () => { d.a[i] = e.value; save(); }; e.onkeydown = x => { if (x.key === 'Enter' && !x.isComposing) $('#t' + d.order[d.order.indexOf(i) + 1])?.focus(); }; });
   $('#go').onclick = () => {
-    let n = 0; d.order.forEach(i => { const e = $('#t' + i), typed = e.value.normalize('NFC').replace(new RegExp(`^\\s*khải\\s*${i + 1}(?!\\d)\\s*[:.,-]?\\s*`, 'iu'), ''), ok = loose(typed) === loose(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (!ok) $('#f' + i).textContent = BOOK[i].t; });
+    let n = 0; d.order.forEach(i => { const e = $('#t' + i), typed = e.value.normalize('NFC').replace(new RegExp(`^\\s*khải\\s*${i + 1}(?!\\d)\\s*[:.,-]?\\s*`, 'iu'), ''), ok = gist(typed) === gist(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (loose(typed) !== loose(BOOK[i].t)) $('#f' + i).textContent = (ok ? 'Đáp án gốc: ' : '') + BOOK[i].t; });
     S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; $('.exam').classList.remove('exam'); if (n === N) S.e1 ||= today(); save(); locks();
     pg.draw(); $('#go').textContent = 'Thi lại'; $('#go').onclick = titles;
     if (!finish()) { pop(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Xem lại những ô đỏ, học thêm rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Giờ thi đủ 22 tiêu đề nhé.' : 'Bạn đã qua đợt 1. Đợt 2 đã mở.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : '<button class="main" id="xl">Xem lại bài</button>', n === M ? 'dau' : 'on'); if ($('#xl')) $('#xl').onclick = $('.sheet').shut; }

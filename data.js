@@ -318,7 +318,7 @@ const BOOK = [
   "Một con trong bốn con sinh-vật ban cho bảy vị thiên-sứ bảy cái bát bằng vàng đựng đầy sự thạnh-nộ của Đức Chúa Trời, là Đấng hằng sống đời đời.",
   "Đền-thờ bèn đầy những khói, vì cớ sự vinh-hiển và oai-quyền của Đức Chúa Trời; chẳng ai được vào đền-thờ cho đến chừng nào bảy tai-nạn của bảy thiên-sứ được làm trọn."
  ]},
-{t:"7 BÁT THẠNH NỘ CỦA ĐỨC CHÚA TRỜI",
+{t:"BẢY BÁT THỊNH NỘ",
  h:[[1, "Bảy tai-nạn sau-cùng trút xuống đất"]],
  v:[
   "Bấy giờ, tôi nghe một tiếng lớn từ trong đền-thờ ra, phán với bảy vị thiên-sứ rằng: Hãy đi, trút bảy bát thạnh-nộ của Đức Chúa Trời xuống đất.",
