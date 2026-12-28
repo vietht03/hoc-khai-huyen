@@ -22,7 +22,7 @@ Giao diện nằm gọn trong một khung điện thoại (390 × 780), không c
 
 ## Xem ai đã đặt tên, ai đã thi
 
-Supabase > Table Editor: `kh_users` (mỗi người một dòng: tên, tiến độ, số lần thi) và `kh_exams` (mỗi lần thi một dòng) và `kh_logs` (mỗi lần mở trang, xem mục, trả lời một câu hay một ô luyện là một dòng, có mức `de`/`tb`/`kho`). Chỉ người quản lý dự án xem được. Cột `seen_at` là lần online gần nhất. Xem nhanh theo giờ Việt Nam: chạy `./xem-nguoi-hoc.sh`; xem 100 hoạt động mới nhất: `./xem-nguoi-hoc.sh log`, của một người: `./xem-nguoi-hoc.sh log Việt`. Tên gửi lên lúc đặt tên, đổi tên, mở trang và mỗi lần chấm bài.
+Supabase > Table Editor: `kh_users` (mỗi người một dòng: tên, tiến độ, số lần thi) và `kh_exams` (mỗi lần thi một dòng) và `kh_logs` (mỗi lần mở trang, xem mục, trả lời một câu hay một ô luyện là một dòng, có mức `de`/`tb`/`kho`). Chỉ người quản lý dự án xem được. Cột `seen_at` là lần online gần nhất. Xem nhanh theo giờ Việt Nam: chạy `./xem-nguoi-hoc.sh`; xem 100 hoạt động mới nhất: `./xem-nguoi-hoc.sh log`, của một người: `./xem-nguoi-hoc.sh log Việt`. Mỗi lần online được mấy phút (`kh_visits`): `./xem-nguoi-hoc.sh lan`, của một người: `./xem-nguoi-hoc.sh lan Việt`; rời trang quá 10 phút rồi quay lại thì tính là lần mới. Tên gửi lên lúc đặt tên, đổi tên, mở trang và mỗi lần chấm bài.
 
 ## Bot Khó Tính (tùy chọn)
 

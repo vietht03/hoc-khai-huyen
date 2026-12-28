@@ -184,7 +184,7 @@ const noPaste = e => { e.onpaste = e.ondrop = x => { x.preventDefault(); toast('
 function gate() {
   const { list } = people(), old = !list.length && get(KEY), had = old && (old.e1 || old.best1 || old.l1 || [old.z2, old.e2, old.v].some(o => Object.keys(o || {}).length));
   document.getElementById('phone').dataset.view = 'ten';
-  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2 lang="en">What is your name?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.${online() ? ' Tên, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
+  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2 lang="en">What is your name?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.${online() ? ' Tên, thời gian online, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
   ${had ? '<p class="box soft">Máy này đang có sẵn tiến độ học. Tên nhập lần này sẽ giữ tiến độ đó.</p>' : ''}${list.length ? `<div class="body"><p class="soft">Đã học trên máy này</p><div class="pg">${list.map(x => `<button class="ng" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}</div>`;
   const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); note('mo'); route(); toast(`Chào ${S.name}!`); record(); fetchNew(); };
   $('form').onsubmit = x => { x.preventDefault(); const n = tidy(inp.value); if (!n) return inp.focus(), toast('Ghi tên bạn trước nhé.'); inp.blur(); go(n); };
@@ -193,7 +193,7 @@ function gate() {
 }
 // Bấm tên ở trang đầu: sửa tên, đổi người, tổ, chép kết quả, chuyển máy.
 function who() {
-  sheet('Tiến độ của bạn', `<div class="stack">${field('nm', 'Tên của bạn', `maxlength="60" autocomplete="name" value="${esc(S.name)}"${G ? ' readonly' : ''}`)}<p class="soft">${G ? 'Đang trong tổ nên không đổi tên được. ' : ''}Tiến độ được giữ trên máy này, lần sau chọn đúng tên là học tiếp.${online() ? ' Tên, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p>${online() ? '<button id="to">Tổ của tôi</button>' : ''}<button id="rp">Chép kết quả</button><button id="mv">Chuyển máy bằng mã</button></div>`, '<button class="main" id="sw">Đổi người</button>');
+  sheet('Tiến độ của bạn', `<div class="stack">${field('nm', 'Tên của bạn', `maxlength="60" autocomplete="name" value="${esc(S.name)}"${G ? ' readonly' : ''}`)}<p class="soft">${G ? 'Đang trong tổ nên không đổi tên được. ' : ''}Tiến độ được giữ trên máy này, lần sau chọn đúng tên là học tiếp.${online() ? ' Tên, thời gian online, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p>${online() ? '<button id="to">Tổ của tôi</button>' : ''}<button id="rp">Chép kết quả</button><button id="mv">Chuyển máy bằng mã</button></div>`, '<button class="main" id="sw">Đổi người</button>');
   const nm = $('#nm'), rename = () => { // không được trùng người khác trên máy
     const n = tidy(nm.value); if (G || n === S.name) return true;
     const bad = !n ? 'Ghi tên bạn trước nhé.' : people().list.some(x => x.id !== uid && same(x.name, n)) && 'Tên này đã có người dùng trên máy.';
@@ -851,4 +851,16 @@ note('mo'); route();
 // Mở trang hoặc có mạng lại thì lấy bản mới; chỉ vẽ lại khi không cắt ngang bài đang làm.
 const fetchNew = () => sync().then(ok => { if (ok && !$('.sheet') && !location.hash && !document.activeElement?.matches('input')) route(); });
 addEventListener('online', () => { fetchNew(); record(); }); record(); let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 6e5) note('mo'); record(); /* rời trang quá 10 phút rồi quay lại thì tính là mở lại */ if (document.hidden ? JSON.stringify(mine()) !== synced : true) fetchNew(); }); fetchNew();
+// Mỗi lần online được mấy phút (kh_visits): chỉ đếm lúc trang đang hiện và có chạm, gõ hay cuộn trong 10 phút gần đây. Rời quá 10 phút rồi quay lại là lần mới, tải lại trang thì vẫn là lần cũ.
+const REST = 6e5, VKEY = KEY + '-lan'; let seenAt = Date.now(), touched = seenAt, visit = null; try { visit = JSON.parse(sessionStorage.getItem(VKEY)); } catch {}
+const beat = () => {
+  const now = Date.now(), gap = now - seenAt; seenAt = now; if (uid === null || !S.rid || !online()) return;
+  if (!visit || visit.u !== S.rid || now - visit.t > REST) visit = { id: uuid(), u: S.rid, ms: 0, t: now };
+  if (now - touched > REST) return; // bỏ máy đó thì ngừng đếm
+  visit.ms += Math.min(gap, 9e4); visit.t = now; try { sessionStorage.setItem(VKEY, JSON.stringify(visit)); } catch {} // máy ngủ thì gap rất lớn, không tính
+  rpc('to_visit', { p_id: visit.u, p_visit: visit.id, p_secs: Math.round(visit.ms / 1000) }, true).catch(() => {}); // gửi tổng số nên lần này hỏng thì lần sau bù
+};
+for (const e of ['pointerdown', 'keydown', 'input', 'scroll']) addEventListener(e, () => { touched = Date.now(); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) beat(); else { seenAt = touched = Date.now(); beat(); } });
+setTimeout(() => document.hidden || beat(), 5000); setInterval(() => document.hidden || beat(), 60000);
 }

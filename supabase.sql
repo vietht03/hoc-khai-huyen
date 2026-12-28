@@ -293,3 +293,52 @@ end $$;
 revoke execute on function public.to_log(uuid, text, int, int, int, jsonb, jsonb, int, int, int, jsonb) from public, authenticated;
 grant execute on function public.to_log(uuid, text, int, int, int, jsonb, jsonb, int, int, int, jsonb) to anon;
 notify pgrst, 'reload schema';
+
+-- Mỗi lần online là một dòng: vào lúc nào, dùng được bao nhiêu giây (secs). Trang gửi tổng số giây mỗi phút và lúc rời trang.
+create table if not exists public.kh_visits (
+  id uuid primary key,
+  user_id uuid not null references public.kh_users on delete cascade,
+  secs int not null default 0,
+  start_at timestamptz not null default now(),
+  last_at timestamptz not null default now()
+);
+create index if not exists kh_visits_user on public.kh_visits (user_id, start_at desc);
+alter table public.kh_visits enable row level security;
+revoke all on public.kh_visits from public, anon, authenticated;
+create or replace function public.to_visit(p_id uuid, p_visit uuid, p_secs int) returns json
+language plpgsql security definer set search_path = '' as $$
+declare n int := greatest(0, least(86400, coalesce(p_secs, 0)));
+begin
+  if p_visit is null or not exists (select 1 from public.kh_users where id = p_id) then return json_build_object('error', 'name'); end if;
+  if not exists (select 1 from public.kh_visits where id = p_visit) and (select count(*) from public.kh_visits where user_id = p_id) >= 20000 then return json_build_object('error', 'full'); end if;
+  insert into public.kh_visits as v (id, user_id, secs, start_at) values (p_visit, p_id, n, now() - n * interval '1 second')
+    on conflict (id) do update set secs = greatest(v.secs, excluded.secs), last_at = now() where v.user_id = excluded.user_id;
+  update public.kh_users set seen_at = now() where id = p_id;
+  return json_build_object('ok', true);
+end $$;
+revoke execute on function public.to_visit(uuid, uuid, int) from public, authenticated;
+grant execute on function public.to_visit(uuid, uuid, int) to anon;
+notify pgrst, 'reload schema';
+
+-- Báo Telegram khi có người vào app: mỗi lần online mới một tin, tối đa 60 tin mỗi giờ để không ai phá làm ngập tin.
+-- Token và chat id nằm trong Supabase Vault (telegram_token, telegram_chat_id), không ghi vào đây. Chưa có thì không gửi gì.
+create extension if not exists pg_net;
+create or replace function public.kh_bao() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare nm text; k text; c text;
+begin
+  select name into nm from public.kh_users where id = new.user_id;
+  -- mở hai thẻ cùng lúc thì chỉ báo một lần
+  if exists (select 1 from public.kh_visits where id <> new.id and user_id = new.user_id and last_at > now() - interval '10 minutes') then return null; end if;
+  if (select count(*) from public.kh_visits where last_at > now() - interval '1 hour') > 60 then return null; end if;
+  select decrypted_secret into k from vault.decrypted_secrets where name = 'telegram_token';
+  select decrypted_secret into c from vault.decrypted_secrets where name = 'telegram_chat_id';
+  if k is null or c is null then return null; end if;
+  perform net.http_post(url := 'https://api.telegram.org/bot' || k || '/sendMessage', body := jsonb_build_object('chat_id', c,
+    'text', nm || ' vừa vào app lúc ' || to_char(new.start_at at time zone 'Asia/Ho_Chi_Minh', 'HH24:MI "ngày" DD/MM/YYYY')));
+  return null;
+exception when others then return null; -- báo hỏng thì vẫn phải ghi được lượt online
+end $$;
+revoke execute on function public.kh_bao() from public, anon, authenticated;
+drop trigger if exists kh_bao on public.kh_visits;
+create trigger kh_bao after insert on public.kh_visits for each row execute function public.kh_bao();
