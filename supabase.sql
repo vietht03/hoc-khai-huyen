@@ -226,13 +226,42 @@ alter table public.kh_users enable row level security;
 alter table public.kh_exams enable row level security;
 revoke all on public.kh_users, public.kh_exams from public, anon, authenticated;
 
+-- Mọi hoạt động ngoài lượt thi. kind: mo (mở trang), xem (vào một mục, page), luyen (trả lời một câu hay một ô, đúng là 1/1), xong (xong một phần hay một lượt),
+-- dapan (xem đáp án), lamlai (khởi động lại). level: de, tb, kho. part: phần 3 câu của lv2.
+alter table public.kh_users add column if not exists l1 int not null default 0;     -- lượt luyện tiêu đề tốt nhất
+alter table public.kh_users add column if not exists easy int not null default 0;   -- số khải xong mức Dễ
+alter table public.kh_users add column if not exists hard int not null default 0;   -- số khải đạt mức Khó
+alter table public.kh_users add column if not exists state jsonb not null default '{}'; -- toàn bộ tiến độ, kể cả phần đã luyện trước khi có kh_logs
+create table if not exists public.kh_logs (
+  id uuid primary key,
+  user_id uuid not null references public.kh_users on delete cascade,
+  kind text not null,
+  lv int,
+  ch int,
+  vs int,
+  level text,
+  part int,
+  page text,
+  score int,
+  total int,
+  at timestamptz not null default now()
+);
+create index if not exists kh_logs_user on public.kh_logs (user_id, at desc);
+alter table public.kh_logs enable row level security;
+revoke all on public.kh_logs from public, anon, authenticated;
+
 -- Ghi tên, tiến độ và các lượt thi chưa gửi. Lượt nào sai dạng thì bỏ qua, gửi trùng thì không ghi thêm. ago: đã thi cách đây mấy mili giây.
-create or replace function public.to_log(p_id uuid, p_name text, p_p1 int, p_p2 int, p_p3 int, p_exams jsonb default '[]') returns json
+-- Trang bản cũ không gửi các tham số sau p_exams, khi đó giữ nguyên giá trị đang có.
+drop function if exists public.to_log(uuid, text, int, int, int, jsonb);
+create or replace function public.to_log(p_id uuid, p_name text, p_p1 int, p_p2 int, p_p3 int, p_exams jsonb default '[]', p_logs jsonb default '[]',
+  p_l1 int default null, p_easy int default null, p_hard int default null, p_state jsonb default null) returns json
 language plpgsql security definer set search_path = '' as $$
 declare nm text := btrim(coalesce(p_name, ''));
 begin
   if p_id is null or char_length(nm) not between 1 and 60 then return json_build_object('error', 'name'); end if;
   if jsonb_typeof(p_exams) is distinct from 'array' or octet_length(p_exams::text) > 50000 then return json_build_object('error', 'state'); end if;
+  if jsonb_typeof(p_logs) is distinct from 'array' or octet_length(p_logs::text) > 50000 then return json_build_object('error', 'state'); end if;
+  if p_state is not null and (jsonb_typeof(p_state) <> 'object' or octet_length(p_state::text) > 100000) then p_state := null; end if;
   if not exists (select 1 from public.kh_users where id = p_id) and (select count(*) from public.kh_users) >= 5000 then return json_build_object('error', 'full'); end if;
   insert into public.kh_users as u (id, name, p1, p2, p3)
     values (p_id, nm, greatest(0, least(22, coalesce(p_p1, 0))), greatest(0, least(22, coalesce(p_p2, 0))), greatest(0, least(405, coalesce(p_p3, 0))))
@@ -247,9 +276,20 @@ begin
         and coalesce(e->>'total', '') ~ '^[0-9]{1,5}$' and coalesce(e->>'ago', '0') ~ '^[0-9]{1,15}$' else false end
       on conflict (id) do nothing;
   end if;
-  update public.kh_users set exams = (select count(*) from public.kh_exams where user_id = p_id) where id = p_id;
+  if jsonb_array_length(p_logs) > 0 and (select count(*) from public.kh_logs where user_id = p_id) < 50000 then
+    insert into public.kh_logs (id, user_id, kind, lv, ch, vs, level, part, page, score, total, at)
+      select (e->>'id')::uuid, p_id, e->>'k', (e->>'lv')::int, (e->>'ch')::int, (e->>'vs')::int, left(e->>'level', 10), (e->>'part')::int, left(e->>'page', 20),
+        (e->>'score')::int, (e->>'total')::int, now() - least(coalesce((e->>'ago')::bigint, 0), 31536000000) * interval '1 millisecond'
+      from jsonb_array_elements(p_logs) e
+      where case when jsonb_typeof(e) = 'object' then coalesce(e->>'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and coalesce(e->>'k', '') in ('mo', 'xem', 'luyen', 'xong', 'dapan', 'lamlai')
+        and coalesce(e->>'lv', '1') ~ '^[123]$' and coalesce(e->>'ch', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'vs', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'part', '0') ~ '^[0-9]{1,2}$'
+        and coalesce(e->>'score', '0') ~ '^[0-9]{1,5}$' and coalesce(e->>'total', '0') ~ '^[0-9]{1,5}$' and coalesce(e->>'ago', '0') ~ '^[0-9]{1,15}$' else false end
+      on conflict (id) do nothing;
+  end if;
+  update public.kh_users set exams = (select count(*) from public.kh_exams where user_id = p_id), l1 = greatest(0, least(22, coalesce(p_l1, l1))),
+    easy = greatest(0, least(22, coalesce(p_easy, easy))), hard = greatest(0, least(22, coalesce(p_hard, hard))), state = coalesce(p_state, state) where id = p_id;
   return json_build_object('ok', true);
 end $$;
-revoke execute on function public.to_log(uuid, text, int, int, int, jsonb) from public, authenticated;
-grant execute on function public.to_log(uuid, text, int, int, int, jsonb) to anon;
+revoke execute on function public.to_log(uuid, text, int, int, int, jsonb, jsonb, int, int, int, jsonb) from public, authenticated;
+grant execute on function public.to_log(uuid, text, int, int, int, jsonb, jsonb, int, int, int, jsonb) to anon;
 notify pgrst, 'reload schema';

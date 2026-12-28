@@ -1,4 +1,19 @@
 #!/usr/bin/env bash
-# Xem tên những người đã vào học và lần online gần nhất (giờ Việt Nam). Chỉ đọc, cần đã đăng nhập Supabase CLI.
+# Xem người học (giờ Việt Nam). Chỉ đọc, cần đã đăng nhập Supabase CLI.
+#   ./xem-nguoi-hoc.sh            mỗi người một dòng: tiến độ, số lần luyện, số lần thi
+#   ./xem-nguoi-hoc.sh log [tên]  100 hoạt động mới nhất (luyện, thi, mở trang), của mọi người hay của một người
 cd "$(dirname "$0")"
-${SUPABASE:-npx supabase} db query --remote=zmcqziaohmnnujcjisnk --read-only -o table "select name as ten, to_char(seen_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI') as online_gan_nhat, exams as so_lan_thi, p1 || '/22' as lv1, p2 || '/22' as lv2, p3 || '/405' as lv3 from public.kh_users order by seen_at desc"
+gio="at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI"
+if [ "$1" = log ]; then
+  ten=${2//\'/\'\'}
+  sql="select to_char(x.at $gio:SS') as luc, u.name as ten, left(u.id::text, 4) as ma, x.viec, x.lv, case x.level when 'de' then 'Dễ' when 'tb' then 'Trung bình' when 'kho' then 'Khó' end as muc, x.ch as khai, x.vs as cau, x.part as phan, x.score || '/' || x.total as diem
+  from (select user_id, at, case kind when 'mo' then 'mở trang' when 'xem' then 'xem ' || coalesce(page, '') when 'luyen' then 'luyện' when 'xong' then 'luyện xong' when 'dapan' then 'xem đáp án' when 'lamlai' then 'làm lại' end as viec, lv, level, ch, vs, part, score, total from public.kh_logs
+    union all select user_id, at, 'THI', lv, level, ch, vs, null, score, total from public.kh_exams) x
+  join public.kh_users u on u.id = x.user_id where '$ten' = '' or lower(u.name) = lower('$ten') order by x.at desc limit 100"
+else
+  sql="select u.name as ten, left(u.id::text, 4) as ma, to_char(u.seen_at $gio') as online_gan_nhat, l.lan as lan_luyen, l.de, l.tb, l.kho, to_char(l.cuoi $gio') as luyen_gan_nhat, u.exams as lan_thi,
+    u.l1 || '/22' as luyen_lv1, u.p1 || '/22' as thi_lv1, u.easy || '/22' as lv2_de, u.p2 || '/22' as lv2_tb, u.hard || '/22' as lv2_kho, u.p3 || '/405' as lv3
+  from public.kh_users u left join lateral (select count(*) as lan, count(*) filter (where level = 'de') as de, count(*) filter (where level = 'tb') as tb, count(*) filter (where level = 'kho') as kho, max(at) as cuoi
+    from public.kh_logs where user_id = u.id and kind = 'luyen') l on true order by u.seen_at desc"
+fi
+${SUPABASE:-npx supabase} db query --remote=zmcqziaohmnnujcjisnk --read-only -o table "$sql"

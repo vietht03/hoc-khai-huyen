@@ -2,7 +2,7 @@
 
 Trang học thuộc sách Khải Huyền, Kinh Thánh tiếng Việt bản 1925, gồm ba đợt: 22 tiêu đề, điền chỗ trống, từng câu từng chữ.
 
-Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. Vừa vào thì nhập tên, mỗi tên có một tiến độ riêng. Tiến độ lưu trên trình duyệt của từng máy; tên, tiến độ tóm tắt và điểm từng lần thi được gửi về Supabase; vào tổ thì lưu thêm toàn bộ tiến độ.
+Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. Vừa vào thì nhập tên, mỗi tên có một tiến độ riêng. Tiến độ lưu trên trình duyệt của từng máy; tên, tiến độ, mọi hoạt động luyện và điểm từng lần thi được gửi về Supabase.
 
 - `data.js`: 405 câu và tiêu đề 22 đoạn (sửa tiêu đề ở đây)
 - `app.js`: phần học, luyện, thi
@@ -22,7 +22,7 @@ Giao diện nằm gọn trong một khung điện thoại (390 × 780), không c
 
 ## Xem ai đã đặt tên, ai đã thi
 
-Supabase > Table Editor: `kh_users` (mỗi người một dòng: tên, tiến độ, số lần thi) và `kh_exams` (mỗi lần thi một dòng). Chỉ người quản lý dự án xem được. Cột `seen_at` là lần online gần nhất. Xem nhanh theo giờ Việt Nam: chạy `./xem-nguoi-hoc.sh`. Tên gửi lên lúc đặt tên, đổi tên, mở trang và mỗi lần chấm bài.
+Supabase > Table Editor: `kh_users` (mỗi người một dòng: tên, tiến độ, số lần thi) và `kh_exams` (mỗi lần thi một dòng) và `kh_logs` (mỗi lần mở trang, xem mục, trả lời một câu hay một ô luyện là một dòng, có mức `de`/`tb`/`kho`). Chỉ người quản lý dự án xem được. Cột `seen_at` là lần online gần nhất. Xem nhanh theo giờ Việt Nam: chạy `./xem-nguoi-hoc.sh`; xem 100 hoạt động mới nhất: `./xem-nguoi-hoc.sh log`, của một người: `./xem-nguoi-hoc.sh log Việt`. Tên gửi lên lúc đặt tên, đổi tên, mở trang và mỗi lần chấm bài.
 
 ## Bot Khó Tính (tùy chọn)
 

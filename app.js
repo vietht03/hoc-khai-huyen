@@ -36,7 +36,7 @@ function enter(name) { // tên đã có trên máy thì mở lại, tên mới t
   if (!x) list.push(x = { id: list.length ? Date.now().toString(36) : '0', name });
   saveP({ cur: x.id, list }); open(x.id); store();
 }
-const swap = () => { store(); saveP({ ...people(), cur: null }); history.replaceState(null, '', '#'); location.reload(); };
+const swap = () => { store(); record(); saveP({ ...people(), cur: null }); history.replaceState(null, '', '#'); location.reload(); };
 const done2 = () => Object.values(S.e2).filter(p => p >= PASS2).length;
 const done3 = () => Object.keys(S.v).length;
 const inCh = c => Object.keys(S.v).filter(k => k.startsWith(c + ':')).length;
@@ -184,16 +184,16 @@ const noPaste = e => { e.onpaste = e.ondrop = x => { x.preventDefault(); toast('
 function gate() {
   const { list } = people(), old = !list.length && get(KEY), had = old && (old.e1 || old.best1 || old.l1 || [old.z2, old.e2, old.v].some(o => Object.keys(o || {}).length));
   document.getElementById('phone').dataset.view = 'ten';
-  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2 lang="en">What is your name?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.${online() ? ' Tên và điểm thi được gửi về cho người quản lý trang.' : ''}</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
+  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2 lang="en">What is your name?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.${online() ? ' Tên, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
   ${had ? '<p class="box soft">Máy này đang có sẵn tiến độ học. Tên nhập lần này sẽ giữ tiến độ đó.</p>' : ''}${list.length ? `<div class="body"><p class="soft">Đã học trên máy này</p><div class="pg">${list.map(x => `<button class="ng" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}</div>`;
-  const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); route(); toast(`Chào ${S.name}!`); record(); fetchNew(); };
+  const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); note('mo'); route(); toast(`Chào ${S.name}!`); record(); fetchNew(); };
   $('form').onsubmit = x => { x.preventDefault(); const n = tidy(inp.value); if (!n) return inp.focus(), toast('Ghi tên bạn trước nhé.'); inp.blur(); go(n); };
   $$('.ng').forEach(b => b.onclick = () => go(list.find(x => x.id === b.dataset.id).name));
   if (list.length) pager($('.pg')); if (matchMedia('(hover:hover)').matches) inp.focus();
 }
 // Bấm tên ở trang đầu: sửa tên, đổi người, tổ, chép kết quả, chuyển máy.
 function who() {
-  sheet('Tiến độ của bạn', `<div class="stack">${field('nm', 'Tên của bạn', `maxlength="60" autocomplete="name" value="${esc(S.name)}"${G ? ' readonly' : ''}`)}<p class="soft">${G ? 'Đang trong tổ nên không đổi tên được. ' : ''}Tiến độ được giữ trên máy này, lần sau chọn đúng tên là học tiếp.${online() ? ' Tên và điểm thi được gửi về cho người quản lý trang.' : ''}</p>${online() ? '<button id="to">Tổ của tôi</button>' : ''}<button id="rp">Chép kết quả</button><button id="mv">Chuyển máy bằng mã</button></div>`, '<button class="main" id="sw">Đổi người</button>');
+  sheet('Tiến độ của bạn', `<div class="stack">${field('nm', 'Tên của bạn', `maxlength="60" autocomplete="name" value="${esc(S.name)}"${G ? ' readonly' : ''}`)}<p class="soft">${G ? 'Đang trong tổ nên không đổi tên được. ' : ''}Tiến độ được giữ trên máy này, lần sau chọn đúng tên là học tiếp.${online() ? ' Tên, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p>${online() ? '<button id="to">Tổ của tôi</button>' : ''}<button id="rp">Chép kết quả</button><button id="mv">Chuyển máy bằng mã</button></div>`, '<button class="main" id="sw">Đổi người</button>');
   const nm = $('#nm'), rename = () => { // không được trùng người khác trên máy
     const n = tidy(nm.value); if (G || n === S.name) return true;
     const bad = !n ? 'Ghi tên bạn trước nhé.' : people().list.some(x => x.id !== uid && same(x.name, n)) && 'Tên này đã có người dùng trên máy.';
@@ -247,14 +247,15 @@ const LV = [['de', 'Dễ'], ['tb', 'Trung bình'], ['kho', 'Khó']];
 const levels = (id, cur, lock = []) => `<div class="seg lvs" id="${id}">${LV.map(([v, t]) => { const off = lock.includes(v); return `<button data-v="${v}" aria-pressed="${v === cur}"${off ? ` class="off" aria-label="${t}, đang khóa"` : ''}>${off ? ic('khoa') : ''}${t}</button>`; }).join('')}</div>`;
 // Khay gợi ý: kéo từ thả vào ô, hoặc chạm từ để điền vào ô đang chọn.
 // Mỗi lượt chỉ bày vài từ, luôn có từ đúng của ô đang chọn, để khay vừa khung.
-function tray(gs, box, extra, max, pg, done, keep) {
+function tray(gs, box, extra, max, pg, done, keep, tell) {
   let cur = 0;
   const focus = i => { gs.forEach(g => g.classList.remove('cur')); cur = i; if (!gs[i]) return; gs[i].classList.add('cur');
     const all = shuffle([...box.querySelectorAll('.chip')]), hit = all.find(b => b.textContent === gs[i].dataset.w), on = new Set([hit, ...all.filter(b => b !== hit)].slice(0, max));
     all.forEach((b, k) => { b.hidden = !on.has(b); b.style.order = k; }); pg.see(gs[i]); };
   const put = (b, g) => {
     if (!g || g.classList.contains('ok')) return;
-    if (!fits(g, b.textContent)) { [b, g].forEach(x => x.classList.add('no')); setTimeout(() => [b, g].forEach(x => x.classList.remove('no')), 500); return; }
+    const ok = fits(g, b.textContent); tell?.(g, ok);
+    if (!ok) { [b, g].forEach(x => x.classList.add('no')); setTimeout(() => [b, g].forEach(x => x.classList.remove('no')), 500); return; }
     b.remove(); g.value = g.dataset.w; g.classList.add('ok'); keep?.(g);
     const from = gs.indexOf(g), left = [...gs.keys()].filter(i => !gs[i].classList.contains('ok'));
     if (!left.length) { focus(-1); box.innerHTML = `<b class="fix">Đúng hết rồi!</b>`; done?.(); return; }
@@ -328,7 +329,7 @@ function t1study(page = 0) {
 // Đi hết 22 tiêu đề, câu sai được hỏi lại ở cuối. Lượt đang làm nằm trong S.q1 nên lần sau vào vẫn đúng câu đó, cùng các lựa chọn đó (now).
 function t1quiz() {
   if (!S.q1) { S.q1 = { list: pool(), total: N, ok: 0, miss: [], now: null }; store(); }
-  const q1 = S.q1, again = () => { S.q1 = null; t1quiz(); };
+  const q1 = S.q1, again = () => { if (S.q1?.list.length) note('lamlai', { lv: 1 }); S.q1 = null; t1quiz(); };
   if (!q1.list.length) {
     const good = q1.total - q1.miss.length, was = open1(); if (good > (S.l1 || 0)) { S.l1 = good; save(); }
     const can = open1(); if (can && !was) { titles(); toast('Phần thi đã mở!'); return; }
@@ -344,7 +345,7 @@ function t1quiz() {
   pager($('.pg')); onReset(q1.total, again);
   $$('.quiz button').forEach(b => b.onclick = () => {
     const ok = +b.dataset.o === i; $$('.quiz button').forEach(x => { x.disabled = true; if (+x.dataset.o === i) x.classList.add('ok'); });
-    q1.list.shift(); q1.now = null;
+    q1.list.shift(); q1.now = null; note('luyen', { lv: 1, ch: i + 1, score: +ok, total: 1 }); if (ok && !q1.list.length) note('xong', { lv: 1, score: q1.total - q1.miss.length, total: q1.total });
     if (ok) { q1.ok++; store(); setTimeout(() => S.q1 === q1 && $('.quiz') && t1quiz(), 650); }
     else { if (!q1.miss.includes(i)) q1.miss.push(i); q1.list.push(i); store(); b.classList.add('no'); $('#nx').innerHTML = '<button class="main">Câu tiếp</button>'; $('#nx button').onclick = t1quiz; $('#nx button').focus(); }
   });
@@ -437,15 +438,16 @@ function blanks() {
   const pages = parts2(c), R = run2(lv, c), page = R.p = Math.min(R.p, pages - 1);
   const vs = [...Array(V).keys()].map(i => i + 1).slice(page * 3, page * 3 + 3), W = R.w[page] ||= { bl: pick(c, vs, lv), a: {} }, bl = W.bl; store();
   const count = () => `Đã xong ${R.z.length} / ${pages} phần`, keep = g => { W.a[g.id] = [g.value, g.classList.contains('ok') ? 1 : 0]; store(); };
+  const at = { lv: 2, ch: c, level: lv, part: page + 1 }, tell = (g, ok) => note('luyen', { ...at, vs: +g.id.slice(1).split('-')[0], score: +ok, total: 1 });
   // Xong một phần: ghi vào lượt, bỏ ô trống cũ, lần sau vào thì đứng ở phần chưa xong kế tiếp.
   const did = () => {
-    if (!R.z.includes(page)) R.z.push(page); delete R.w[page];
+    if (!R.z.includes(page)) R.z.push(page); delete R.w[page]; note('xong', { ...at, score: R.z.length, total: pages });
     const left = [...Array(pages).keys()].map(i => (page + 1 + i) % pages).find(i => !R.z.includes(i)); if (left !== undefined) R.p = left; store();
     $('.tien i').style.width = R.z.length / pages * 100 + '%'; $('.tien p').textContent = count(); return left;
   };
   $('#p').innerHTML = `${prog(R.z.length, pages, count())}<div class="scr pg">${gapsHtml(c, bl)}</div>${lv === 'de' ? '<div class="chips" id="cp"></div>' : '<div class="row acts"><button class="main" id="ck">Kiểm tra</button><button id="nw">Đổi ô trống</button></div>'}`;
   const turn = d => { R.p = page + d; blanks(); };
-  onReset(pages, () => { S.r2[lv + c] = { p: 0, z: [], w: {} }; blanks(); });
+  onReset(pages, () => { note('lamlai', { lv: 2, ch: c, level: lv }); S.r2[lv + c] = { p: 0, z: [], w: {} }; blanks(); });
   const pg = pager($('.pg'), { label: `Câu ${vs[0]}-${vs.at(-1)}`, prev: page && (() => turn(-1)), next: page < pages - 1 && (() => turn(1)) });
   const gs = $$('.gap'); gs.forEach(g => { const [t, ok] = W.a[g.id] || []; if (t) g.value = t; if (ok) { g.classList.add('ok'); g.readOnly = true; } });
   if (lv === 'de') { const other = shuffle(vs.flatMap(n => words(VS(c)[n - 1])).map(w => w.w).filter(w => w && !gs.some(g => fits(g, w)))).slice(0, 2); return tray(gs, $('#cp'), other, 6, pg, () => {
@@ -456,18 +458,18 @@ function blanks() {
     if (n === N) { $('#l2').outerHTML = levels('l2', 'de', shut2()); onSeg('l2', goL2); }
     const e = pop(n === N ? 'Xong mức Dễ' : `Xong Khải ${c}`, `<p>${n === N ? `Đã xong cả ${N} khải. Mức Trung bình đã mở!` : `Mức Dễ đã xong ${n}/${N} khải. Đủ ${N} khải thì mở Trung bình.`}</p>`, `<button class="main" id="tb2">${n === N ? 'Sang Trung bình' : `Sang Khải ${nk}`}</button><button class="ghost" id="ls">Ở lại</button>`, 'dau');
     $('#ls').onclick = e.shut; $('#tb2').onclick = go;
-  }, keep); }
+  }, keep, tell); }
   $('#nw').onclick = () => { delete R.w[page]; R.p = page; blanks(); };
-  typed(gs, pg, () => { const left = did(); toast(`Đúng hết rồi! Xong ${R.z.length}/${pages} phần.`); if (left !== undefined) { const b = $('#ck'); b.textContent = 'Phần tiếp'; b.disabled = false; b.onclick = blanks; } }, keep);
+  typed(gs, pg, () => { const left = did(); toast(`Đúng hết rồi! Xong ${R.z.length}/${pages} phần.`); if (left !== undefined) { const b = $('#ck'); b.textContent = 'Phần tiếp'; b.disabled = false; b.onclick = blanks; } }, keep, tell, () => note('dapan', at));
 }
 // Tự gõ vào ô trống (Trung bình, Khó): Enter để chấm từng ô, nút Kiểm tra (#ck) chấm hết, còn sai mới cho xem đáp án.
-function typed(gs, pg, done, keep) {
+function typed(gs, pg, done, keep, tell, shown) {
   const ok = g => { g.classList.add('ok'); g.readOnly = true; keep?.(g); };
-  gs.forEach((g, i) => { g.oninput = () => { g.classList.remove('no'); keep?.(g); }; g.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || !g.value.trim()) return; if (right(g)) { ok(g); if (gs.every(x => x.readOnly)) done(); else gs.find((x, k) => k > i && !x.readOnly)?.focus(); } else { g.classList.add('no'); g.select(); } }; });
+  gs.forEach((g, i) => { g.oninput = () => { g.classList.remove('no'); keep?.(g); }; g.onkeydown = e => { if (e.key !== 'Enter' || e.isComposing || !g.value.trim() || g.readOnly) return; tell?.(g, right(g)); if (right(g)) { ok(g); if (gs.every(x => x.readOnly)) done(); else gs.find((x, k) => k > i && !x.readOnly)?.focus(); } else { g.classList.add('no'); g.select(); } }; });
   $('#ck').onclick = () => {
-    let bad = 0; gs.forEach(g => { if (g.readOnly) return; if (right(g)) ok(g); else { bad++; g.classList.add('no'); } });
+    let bad = 0; gs.forEach(g => { if (g.readOnly) return; if (g.value.trim()) tell?.(g, right(g)); if (right(g)) ok(g); else { bad++; g.classList.add('no'); } });
     if (!bad) return done();
-    $('#ck').textContent = 'Xem đáp án'; $('#ck').onclick = () => { gs.filter(g => !g.readOnly).forEach(g => { g.readOnly = true; reveal(g); }); $('#ck').disabled = true; pg.draw(); }; toast(`Còn ${bad} ô chưa đúng.`);
+    $('#ck').textContent = 'Xem đáp án'; $('#ck').onclick = () => { shown?.(); gs.filter(g => !g.readOnly).forEach(g => { g.readOnly = true; reveal(g); }); $('#ck').disabled = true; pg.draw(); }; toast(`Còn ${bad} ô chưa đúng.`);
     gs.forEach(g => g.addEventListener('input', () => { if ($('#ck').textContent === 'Xem đáp án') { $('#ck').textContent = 'Kiểm tra'; $('#ck').onclick = check; } }, { once: true }));
   };
   const check = $('#ck').onclick;
@@ -519,13 +521,13 @@ function verses() {
     if (!ta.value.trim()) return ta.focus();
     const d = diff(text, ta.value), bad = d.filter(x => x[0]).length;
     const redo = () => { ta.value = ''; peek = false; keep(); show = 'kin'; verses(); $('#ta').focus(); }, ag = '<button class="main" id="ag">Che hết, viết lại</button>';
-    const looked = peek, mark = ok => looked || logExam({ lv: 3, ch: c, vs: n, score: ok, total: 1 }); // còn nhìn câu gốc thì không tính là thi
+    const looked = peek, mark = ok => (looked ? x => note('luyen', x) : logExam)({ lv: 3, ch: c, vs: n, score: ok, total: 1 }); // còn nhìn câu gốc thì ghi là luyện, không tính là thi
     if (bad) {
       mark(0); if (review) { S.v[k] = { n: 0, d: Date.now() }; save(); }
       sheet(`Còn ${bad} chỗ chưa đúng`, `<p class="soft">Gạch ngang là thừa hoặc sai, xanh là chữ đúng còn thiếu.</p><p class="scr diff">${d.map(([t, w]) => t ? `<${t}>${esc(w)}</${t}>` : esc(w)).join(' ').replace(/ ([,.;:!?])(?= |$)/g, '$1')}</p>`, ag); $('#ag').onclick = redo;
       peek = true; keep(); return;
     }
-    if (peek) { pop('Đúng hết!', '<p>Lần này bạn còn nhìn câu gốc. Che hết và viết lại một lần nữa để được tính.</p>', ag, 'dau'); $('#ag').onclick = redo; return; }
+    if (peek) { mark(1); pop('Đúng hết!', '<p>Lần này bạn còn nhìn câu gốc. Che hết và viết lại một lần nữa để được tính.</p>', ag, 'dau'); $('#ag').onclick = redo; return; }
     const o = S.v[k], step = o ? Math.min(o.n + 1, GAPS.length - 1) : 0; if (!o || o.d <= Date.now()) S.v[k] = { ...o, n: step, d: Date.now() + GAPS[step] * DAY };
     delete S.d3[k]; save(); mark(1); toast('Đúng từng chữ, từng dấu!'); ta.value = '';
     if (!finish()) next();
@@ -566,20 +568,26 @@ async function rpc(fn, args, keepalive = false) {
   if (r.error) throw { code: r.error, msg: ERR[r.error] || 'Có lỗi, thử lại sau nhé.' };
   return r;
 }
-// Ai đặt tên cũng được ghi vào DB (bảng kh_users, kh_exams), không cần vào tổ. S.rid: mã ngẫu nhiên của người này; S.log: lượt thi chưa gửi được, có mạng thì gửi lại.
+// Ai đặt tên cũng được ghi vào DB, không cần vào tổ: kh_users (tên, tiến độ), kh_exams (lượt thi), kh_logs (mở trang, xem, luyện). S.rid: mã ngẫu nhiên của người này;
+// S.log: những dòng chưa gửi được, có mạng thì gửi lại. Dòng có k là hoạt động (kh_logs), không có k là lượt thi.
 const uuid = () => '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
-let sending = false, again = false;
+let sending = false, again = false, soon = 0;
+const aged = ({ t, ...x }) => ({ ...x, ago: Math.max(0, Date.now() - t) });
 async function record() {
   if (!online() || uid === null || !S.name) return; if (sending) { again = true; return; }
-  sending = true; again = false; if (!S.rid) { S.rid = uuid(); store(); }
+  clearTimeout(soon); soon = 0; sending = true; again = false; if (!S.rid) { S.rid = uuid(); store(); }
   const s = S, sent = (s.log || []).slice(0, 100);
   try {
-    await rpc('to_log', { p_id: s.rid, p_name: s.name.slice(0, 60), p_p1: s.e1 ? N : s.best1 || 0, p_p2: done2(), p_p3: done3(), p_exams: sent.map(({ t, ...x }) => ({ ...x, ago: Math.max(0, Date.now() - t) })) }, true);
+    await rpc('to_log', { p_id: s.rid, p_name: s.name.slice(0, 60), p_p1: s.e1 ? N : s.best1 || 0, p_p2: done2(), p_p3: done3(), p_exams: sent.filter(x => !x.k).map(aged), p_logs: sent.filter(x => x.k).map(aged),
+      p_l1: s.l1 || 0, p_easy: easyAll(), p_hard: Object.values(s.h2 || {}).filter(p => p >= PASS2).length, p_state: mine() }, true);
     if (sent.length && S === s) { s.log = s.log.filter(x => !sent.some(y => y.id === x.id)); store(); if (s.log.length) again = true; }
   } catch { again = false; } // lần mở trang hay lần thi sau sẽ gửi lại
   sending = false; if (again) record();
 }
-const logExam = x => { S.log = [...(S.log || []), { id: uuid(), t: Date.now(), ...x }].slice(-500); store(); record(); };
+const push = x => { S.log = [...(S.log || []), { id: uuid(), t: Date.now(), ...x }].slice(-3000); store(); };
+const logExam = x => { push(x); record(); };
+// k: mo (mở trang), xem (vào một mục), luyen (trả lời một câu hay một ô), xong (xong một phần hay một lượt), dapan (xem đáp án), lamlai (khởi động lại). Gom 3 giây gửi một lần.
+const note = (k, x = {}) => { if (uid === null || !online()) return; push({ k, ...x }); soon ||= setTimeout(record, 3000); };
 // Gộp hai bản: phần nào đã đạt ở một trong hai bên thì giữ, không bao giờ mất.
 function merge(o) {
   if (!o || typeof o !== 'object') return;
@@ -802,10 +810,11 @@ function hint() { place(); aim(); if (S.tip || phone.dataset.view !== 'dau') ret
 /* ---------- Điều hướng ---------- */
 const NAMES = { 'tieu-de': '22 tiêu đề', 'dien-cho': 'Điền chỗ trống', 'thuoc-long': 'Từng câu từng chữ', 'on-lai': 'Ôn lại', doc: 'Đọc' };
 const startReview = () => { review = due(); if (!review.length) { review = null; location.replace('#'); return; } [S.ch, S.vs] = review[0].split(':').map(Number); show = 'kin'; verses(); };
+let seen = ''; // trang vừa xem, vẽ lại cùng trang thì không ghi thêm
 function route() {
   if (uid === null) return gate();
   const h = location.hash.slice(1); self.speechSynthesis?.cancel(); if (h !== 'on-lai') review = null; opened = ''; if (h === 'thuoc-long') { show = 'doc'; if (!done3()) S.ch = S.vs = 1; }
-  locks(); (shut(h) ? locked : { 'tieu-de': titles, 'dien-cho': () => { if (S.c2) S.ch = S.c2; blanks(); }, 'thuoc-long': verses, 'on-lai': startReview, doc: read }[h] || home)(); document.getElementById('tt').textContent = NAMES[h] || 'Trang đầu'; document.getElementById('phone').dataset.view = NAMES[h] ? h : 'dau';
+  locks(); (shut(h) ? locked : { 'tieu-de': titles, 'dien-cho': () => { if (S.c2) S.ch = S.c2; blanks(); }, 'thuoc-long': verses, 'on-lai': startReview, doc: read }[h] || home)(); document.getElementById('tt').textContent = NAMES[h] || 'Trang đầu'; document.getElementById('phone').dataset.view = NAMES[h] ? h : 'dau'; if (NAMES[h] && !shut(h) && seen !== h) note('xem', { page: h }); seen = h;
   document.querySelectorAll('nav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); scrollTo(0, 0); hint();
 }
 // Bàn phím điện thoại mở ra thì khung co lại theo phần còn nhìn thấy.
@@ -838,8 +847,8 @@ addEventListener('hashchange', () => {
   if (!list.length && tidy(old?.name || '')) enter(tidy(old.name)); else if (list.some(x => x.id === cur)) open(cur); }
 if (S.still) spot = get(BKEY);
 if (inExam()) history.replaceState(null, '', '#tieu-de'); // tải lại trang giữa bài thi thì vào thẳng bài đang làm
-route();
+note('mo'); route();
 // Mở trang hoặc có mạng lại thì lấy bản mới; chỉ vẽ lại khi không cắt ngang bài đang làm.
 const fetchNew = () => sync().then(ok => { if (ok && !$('.sheet') && !location.hash && !document.activeElement?.matches('input')) route(); });
-addEventListener('online', () => { fetchNew(); record(); }); record(); document.addEventListener('visibilitychange', () => { if (!document.hidden) record(); if (document.hidden ? JSON.stringify(mine()) !== synced : true) fetchNew(); }); fetchNew();
+addEventListener('online', () => { fetchNew(); record(); }); record(); let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 6e5) note('mo'); record(); /* rời trang quá 10 phút rồi quay lại thì tính là mở lại */ if (document.hidden ? JSON.stringify(mine()) !== synced : true) fetchNew(); }); fetchNew();
 }
