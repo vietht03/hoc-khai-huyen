@@ -11,7 +11,7 @@ const today = () => new Date().toLocaleDateString('vi-VN');
 const fresh = () => ({ name: '', e1: null, d1: null, e2: {}, d2: {}, v: {}, d3: {}, strict: false, book: [], ch: 1, vs: 1 });
 let S = fresh();
 // Mỗi người một bản riêng trên máy. P = {cur: người đang học, list: [{id, name}]}; id '0' dùng lại khóa cũ nên tiến độ trước đây còn nguyên.
-const PKEY = KEY + '-nguoi', keyOf = id => id === '0' ? KEY : `${KEY}:${id}`, GKEY = () => keyOf(uid) + '-to';
+const PKEY = KEY + '-nguoi', keyOf = id => id === '0' ? KEY : `${KEY}:${id}`, GKEY = () => keyOf(uid) + '-to', AKEY = () => keyOf(uid) + '-tk';
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, o) => { try { o ? localStorage.setItem(k, JSON.stringify(o)) : localStorage.removeItem(k); } catch {} };
 // Xóa sạch dữ liệu cũ của trang này, mỗi máy đúng một lần: ai cũng nhập tên và học lại từ đầu. Muốn xóa lần nữa thì đổi ngày XOA.
 // Trước khi xóa cất một bản vào khóa xoa-khai-huyen-cu-<XOA> (lần đầu: xoa-khai-huyen-cu) trên chính máy đó; cất không được thì không xóa.
@@ -30,7 +30,7 @@ const store = () => { if (uid !== null) put(keyOf(uid), S); };
 const save = () => { store(); later(); };
 const tidy = t => t.trim().replace(/\s+/g, ' ');
 const named = n => { S.name = n; const { cur, list } = people(); saveP({ cur, list: list.map(x => x.id === uid ? { ...x, name: n } : x) }); };
-function open(id) { uid = id; S = { ...fresh(), ...get(keyOf(id)) }; G = get(GKEY()); synced = ''; const x = people().list.find(x => x.id === id); if (x) S.name = x.name; if (!wrote()) S.d1 = null; m1 = S.q1 ? 'luyen' : 'hoc'; m2 = S.m2 || 'luyen'; } // đang luyện dở thì mở lại đúng chỗ
+function open(id) { uid = id; S = { ...fresh(), ...get(keyOf(id)) }; G = get(GKEY()); A = get(AKEY()); synced = syncedA = ''; const x = people().list.find(x => x.id === id); if (x) S.name = x.name; if (!wrote()) S.d1 = null; m1 = S.q1 ? 'luyen' : 'hoc'; m2 = S.m2 || 'luyen'; } // đang luyện dở thì mở lại đúng chỗ
 function enter(name) { // tên đã có trên máy thì mở lại, tên mới thì bắt đầu từ đầu
   const { list } = people(); let x = list.find(x => same(x.name, name));
   if (!x) list.push(x = { id: list.length ? Date.now().toString(36) : '0', name });
@@ -184,23 +184,31 @@ const noPaste = e => { e.onpaste = e.ondrop = x => { x.preventDefault(); toast('
 function gate() {
   const { list } = people(), old = !list.length && get(KEY), had = old && (old.e1 || old.best1 || old.l1 || [old.z2, old.e2, old.v].some(o => Object.keys(o || {}).length));
   document.getElementById('phone').dataset.view = 'ten';
-  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2 lang="en">What is your name?</h2><p class="soft">Mỗi tên có một tiến độ riêng, lưu trên máy này.${online() ? ' Tên, thời gian online, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
+  app.innerHTML = `<div class="wrap gate"><div class="gt">${ic('nguoi', 'avt')}<h2 lang="en">What is your name?</h2><p class="soft">Satan đọc Khải Huyền là biết mình thua. Vào học cho nó tức chơi!</p></div><form class="stack"><input id="gn0" maxlength="60" autocomplete="name" enterkeyhint="go" aria-label="Tên của bạn" placeholder="Ví dụ: Trứng Ung"><button class="main">Vào học</button></form>
   ${had ? '<p class="box soft">Máy này đang có sẵn tiến độ học. Tên nhập lần này sẽ giữ tiến độ đó.</p>' : ''}${list.length ? `<div class="body"><p class="soft">Đã học trên máy này</p><div class="pg">${list.map(x => `<button class="ng" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div></div>` : ''}</div>`;
-  const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); note('mo'); route(); toast(`Chào ${S.name}!`); record(); fetchNew(); };
-  $('form').onsubmit = x => { x.preventDefault(); const n = tidy(inp.value); if (!n) return inp.focus(), toast('Ghi tên bạn trước nhé.'); inp.blur(); go(n); };
+  const inp = $('#gn0'), go = n => { enter(n); history.replaceState(null, '', location.pathname + location.search); note('mo'); route(); toast(`Chào ${S.name}!`); record(); fetchNew(); setTimeout(invite, 600); }; let asking = false;
+  $('form').onsubmit = async x => {
+    x.preventDefault(); if (asking) return; const n = tidy(inp.value); if (!n) return inp.focus(), toast('Ghi tên bạn trước nhé.'); inp.blur();
+    if (!online() || had || list.some(y => same(y.name, n))) return go(n); // đã có trên máy này thì vào thẳng
+    asking = true; let r; try { r = await rpc('ten_co', { p_name: n }); } catch {} asking = false; if (uid !== null) return;
+    r ? askPin(n, r.co, () => { go(n); S.np = Date.now(); store(); }) : go(n); // mất mạng thì vẫn vào học, đặt PIN sau
+  };
   $$('.ng').forEach(b => b.onclick = () => go(list.find(x => x.id === b.dataset.id).name));
   if (list.length) pager($('.pg')); if (matchMedia('(hover:hover)').matches) inp.focus();
 }
 // Bấm tên ở trang đầu: sửa tên, đổi người, tổ, chép kết quả, chuyển máy.
 function who() {
-  sheet('Tiến độ của bạn', `<div class="stack">${field('nm', 'Tên của bạn', `maxlength="60" autocomplete="name" value="${esc(S.name)}"${G ? ' readonly' : ''}`)}<p class="soft">${G ? 'Đang trong tổ nên không đổi tên được. ' : ''}Tiến độ được giữ trên máy này, lần sau chọn đúng tên là học tiếp.${online() ? ' Tên, thời gian online, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p>${online() ? '<button id="to">Tổ của tôi</button>' : ''}<button id="rp">Chép kết quả</button><button id="mv">Chuyển máy bằng mã</button></div>`, '<button class="main" id="sw">Đổi người</button>');
-  const nm = $('#nm'), rename = () => { // không được trùng người khác trên máy
+  sheet('Tiến độ của bạn', `<div class="stack">${field('nm', 'Tên của bạn', `maxlength="60" autocomplete="name" value="${esc(S.name)}"${G ? ' readonly' : ''}`)}<p class="soft">${G ? 'Đang trong tổ nên không đổi tên được. ' : ''}${A ? 'Đã có PIN: sang máy khác nhập đúng tên và PIN là học tiếp.' : 'Tiến độ được giữ trên máy này, lần sau chọn đúng tên là học tiếp.'}${online() ? ' Tên, thời gian online, hoạt động luyện và điểm thi được gửi về cho người quản lý trang.' : ''}</p>${online() && !A ? '<button id="dp">Đặt PIN để học trên mọi máy</button>' : ''}${online() ? '<button id="to">Tổ của tôi</button>' : ''}<button id="rp">Chép kết quả</button><button id="mv">Chuyển máy bằng mã</button></div>`, '<button class="main" id="sw">Đổi người</button>');
+  const nm = $('#nm'), rename = async () => { // không được trùng người khác trên máy, có PIN thì không được trùng cả trên máy chủ
     const n = tidy(nm.value); if (G || n === S.name) return true;
     const bad = !n ? 'Ghi tên bạn trước nhé.' : people().list.some(x => x.id !== uid && same(x.name, n)) && 'Tên này đã có người dùng trên máy.';
     if (bad) { nm.value = S.name; toast(bad); return false; }
-    S.book.forEach(b => { if (b.name === S.name) b.name = n; }); named(n); save(); record(); $('#who span').textContent = n; $('#who').setAttribute('aria-label', `Đang học: ${n}. Đổi người`); toast('Đã đổi tên.'); return true;
+    if (A) try { await rpc('ten_doi', { p_token: A.token, p_name: n }); } catch (e) { if (!e.msg) throw e; nm.value = S.name; toast(e.msg); return false; }
+    if (n === S.name) return true;
+    S.book.forEach(b => { if (b.name === S.name) b.name = n; }); named(n); save(); record(); if ($('#who')) $('#who span').textContent = n; $('#who')?.setAttribute('aria-label', `Đang học: ${n}. Đổi người`); toast('Đã đổi tên.'); return true;
   }; nm.onchange = rename;
-  $('#sw').onclick = () => rename() && swap(); $('#rp').onclick = () => rename() && copy(report()); $('#mv').onclick = () => rename() && move(); if ($('#to')) $('#to').onclick = () => rename() && group(move);
+  const then = (id, fn) => { if ($(id)) $(id).onclick = async () => { if (await rename()) fn(); }; };
+  then('#sw', swap); then('#rp', () => copy(report())); then('#mv', () => move()); then('#to', () => group(move)); then('#dp', () => invite(true));
 }
 
 /* ---------- Trang đầu ---------- */
@@ -553,15 +561,16 @@ function move(t) {
   sheet('Chuyển tiến độ', `<div class="stack"><p>Tiến độ lưu trên máy này. Chép mã ở máy cũ, dán vào máy mới rồi nhấn Nạp mã. Tiến độ trên máy mới sẽ bị thay.</p><textarea id="cd" aria-label="Mã tiến độ" spellcheck="false"></textarea></div>`, '<button id="ex">Chép mã</button><button class="main" id="im">Nạp mã</button>');
   if (t) { $('#cd').value = t; $('#cd').select(); }
   $('#ex').onclick = () => copy(code());
-  $('#im').onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#cd').value.trim())))); if (!o || typeof o.v !== 'object' || typeof o.e2 !== 'object' || !Array.isArray(o.book)) throw 0; o.book.forEach(b => { if (b.name === o.name) b.name = S.name; }); S = { ...fresh(), ...o, name: S.name, rid: o.rid || S.rid }; save(); record(); route(); toast('Đã nạp tiến độ.'); } catch { toast('Mã chưa đúng, hãy chép lại cả đoạn mã.'); } };
+  $('#im').onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#cd').value.trim())))); if (!o || typeof o.v !== 'object' || typeof o.e2 !== 'object' || !Array.isArray(o.book)) throw 0; o.book.forEach(b => { if (b.name === o.name) b.name = S.name; }); S = { ...fresh(), ...o, name: S.name, rid: A ? S.rid : o.rid || S.rid }; save(); record(); route(); toast('Đã nạp tiến độ.'); } catch { toast('Mã chưa đúng, hãy chép lại cả đoạn mã.'); } };
 }
 
 /* ---------- Tổ dùng chung (Supabase, xem supabase.sql) ---------- */
 // localStorage vẫn là bản chính trên máy; DB giữ bản gộp. G = {token, name, group, code, book}
 const online = () => typeof DB !== 'undefined' && !!DB.url && !!DB.key;
-let G = null, timer = 0, busy = null, synced = '';
+let G = null, timer = 0, busy = null, synced = '', A = null, busyA = null, syncedA = '';
 const saveG = () => put(GKEY(), G);
-const ERR = { name: 'Hãy ghi tên (tối đa 60 chữ).', pin: 'PIN gồm 4 đến 12 chữ số.', leadpin: 'PIN tổ trưởng gồm 6 đến 12 chữ số.', code: 'Không có mã tổ này.', wrong: 'Sai PIN. Nếu bạn mới vào tổ thì tên này đã có người dùng.', locked: 'Sai quá nhiều lần, đợi 15 phút nhé.', full: 'Tổ đã đủ 300 người.', token: 'Phiên đã hết, hãy vào tổ lại.' };
+const ERR = { name: 'Hãy ghi tên (tối đa 60 chữ).', pin: 'PIN gồm 4 đến 12 chữ số.', leadpin: 'PIN tổ trưởng gồm 6 đến 12 chữ số.', code: 'Không có mã tổ này.', wrong: 'Sai PIN. Nếu bạn mới vào tổ thì tên này đã có người dùng.', locked: 'Sai quá nhiều lần, đợi 15 phút nhé.', full: 'Tổ đã đủ 300 người.', token: 'Phiên đã hết, hãy vào tổ lại.',
+  saipin: 'Sai PIN. Nếu đây không phải tên của bạn thì chọn tên khác nhé.', dacoten: 'Tên này đã có người dùng, hãy chọn tên khác.', chuaco: 'Tên này chưa có PIN, hãy thử lại.', hetphien: 'PIN đã được đổi, hãy nhập PIN mới.' };
 async function rpc(fn, args, keepalive = false) {
   let r; try { r = await fetch(`${DB.url.replace(/\/+$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DB.key }, body: JSON.stringify(args), keepalive, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw 0; r = await r.json(); }
   catch { throw { code: 'net', msg: 'Chưa kết nối được máy chủ, thử lại sau nhé.' }; }
@@ -603,7 +612,7 @@ const mine = () => ({ e1: S.e1, best1: S.best1 || 0, l1: S.l1 || 0, z2: S.z2 || 
 function sync() {
   if (!online() || !G) return Promise.resolve(false);
   return busy ||= (async () => {
-    clearTimeout(timer); const g = G;
+    const g = G;
     try {
       const r = await rpc('to_pull', { p_token: g.token }); if (G !== g) return false;
       merge(r.state); named(r.name); Object.assign(G, { name: r.name, group: r.group, code: r.code, book: r.book }); saveG();
@@ -614,9 +623,47 @@ function sync() {
     finally { busy = null; }
   })();
 }
-function later() { if (!G || !online()) return; clearTimeout(timer); timer = setTimeout(() => JSON.stringify(mine()) !== synced && sync(), 2500); }
+const dirty = () => { const n = JSON.stringify(mine()); return !!G && n !== synced || !!A && n !== syncedA; };
+function later() { if (!G && !A || !online()) return; clearTimeout(timer); timer = setTimeout(() => { if (dirty()) { sync(); syncA(); } }, 2500); }
 const field = (id, t, a = '') => `<label class="fd">${t}<input id="${id}" ${a}></label>`, PIN = 'inputmode="numeric" type="password" maxlength="12" autocomplete="off"', CODE = 'maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"';
 const act = (id, fn) => { const b = $('#' + id); b.onclick = async () => { if (b.disabled) return; b.disabled = true; try { await fn(); } catch (e) { if (!e.msg) throw e; toast(e.msg); } finally { b.disabled = false; } }; };
+
+/* ---------- Tên kèm PIN: học tiếp trên mọi máy (kh_accounts) ---------- */
+// A = {token}. Máy nào đã nhập PIN thì giữ token, lần sau vào thẳng. Mọi máy của một người dùng chung S.rid.
+const saveA = () => put(AKEY(), A);
+function syncA() { // như sync() của tổ: lấy bản trên máy chủ, gộp, rồi gửi lại
+  if (!online() || !A) return Promise.resolve(false);
+  return busyA ||= (async () => {
+    const a = A;
+    try {
+      const r = await rpc('ten_lay', { p_token: a.token }); if (A !== a) return false;
+      merge(r.state); S.rid = r.id; if (!G && r.name !== S.name) { S.book.forEach(b => { if (b.name === S.name) b.name = r.name; }); named(r.name); } store();
+      const now = JSON.stringify(mine()); await rpc('ten_luu', { p_token: a.token, p_state: JSON.parse(now) }); if (A === a) syncedA = now; return true;
+    } catch (e) { if (e.code === 'hetphien' && A === a) { A = null; saveA(); toast(e.msg); } else if (!e.code) throw e; return false; }
+    finally { busyA = null; }
+  })();
+}
+// co: tên đã có PIN thì hỏi PIN, chưa có thì mời đặt. skip: việc làm khi bấm nút phụ.
+function askPin(n, co, skip) {
+  const isNew = !co, inside = uid !== null;
+  const e = pop(isNew ? 'Đặt PIN cho tên này' : 'Nhập PIN', `<form class="stack" id="pf"><p>${isNew ? `Tên <b>${esc(n)}</b> chưa có PIN. PIN là mật khẩu ngắn toàn số. Sang máy khác, nhập đúng tên và PIN là học tiếp.` : `Tên <b>${esc(n)}</b> đã có người dùng. ${inside ? 'Nếu là bạn thì nhập PIN để gộp tiến độ, nếu không thì bấm Để sau rồi đổi tên.' : 'Nếu là bạn thì nhập PIN để học tiếp.'}`}</p>${field('p1', 'PIN, từ 4 đến 12 số', PIN)}${isNew ? field('p2', 'Nhập lại PIN', PIN) : ''}</form>`,
+    `<button class="main" id="pk">${isNew ? 'Lưu PIN' : 'Vào học'}</button><button class="ghost" id="ps">${isNew || inside ? 'Để sau' : 'Chọn tên khác'}</button>`, 'khoa');
+  act('pk', async () => {
+    const p = $('#p1').value; if (!/^[0-9]{4,12}$/.test(p)) return toast(ERR.pin); if (isNew && p !== $('#p2').value) return toast('Hai lần nhập PIN chưa giống nhau.');
+    let r; try { r = await rpc('ten_vao', { p_name: n, p_pin: p, p_new: isNew, p_id: S.rid || uuid(), p_state: uid !== null ? mine() : null }); }
+    catch (x) { if (x.code === 'dacoten') { toast(x.msg); return askPin(n, true, skip); } throw x; } // vừa có người khác đặt trước
+    const first = uid === null; if (first) { enter(r.name); history.replaceState(null, '', location.pathname + location.search); }
+    if (!G) named(r.name); S.rid = r.id; A = { token: r.token }; saveA(); merge(r.state); store(); if (first) note('mo'); e.shut(); route(); toast(isNew ? 'Đã lưu PIN, nhớ kỹ nhé.' : `Chào ${S.name}!`); record(); syncA();
+  });
+  $('#pf').onsubmit = x => x.preventDefault(); $('#pf').onkeydown = x => { if (x.key !== 'Enter') return; x.preventDefault(); isNew && x.target.id === 'p1' ? $('#p2').focus() : $('#pk').click(); };
+  $('#ps').onclick = () => { e.shut(); isNew || inside ? skip() : app.querySelector('#gn0')?.focus(); }; $('#p1').focus();
+}
+// Người đang học mà chưa có PIN thì mời đặt; bấm Để sau thì 3 ngày sau mới hỏi lại. Không hỏi khi đang làm bài.
+async function invite(now = false) {
+  const free = () => uid !== null && online() && !A && (now || !location.hash && !inExam() && !$('.sheet')); if (!free() || !now && Date.now() - (S.np || 0) < 3 * DAY) return;
+  const n = S.name; let r; try { r = await rpc('ten_co', { p_name: n }); } catch (e) { if (now) toast(e.msg); return; }
+  if (free() && S.name === n) askPin(n, r.co, () => { S.np = Date.now(); store(); });
+}
 function group(move) {
   if (G) {
     sheet('Tổ của tôi', `<div class="stack"><div class="box"><b>${esc(G.group || '')}</b><span>Mã tổ: <b>${esc(G.code || '')}</b></span><span class="soft">Bạn đang vào bằng tên ${esc(G.name)}.</span></div><p class="soft">Tiến độ tự lưu lên máy chủ và vẫn giữ một bản trên máy này. Tổ trưởng xem được tên và tiến độ của bạn. Sang máy khác, chỉ cần nhập lại mã tổ, tên và PIN.</p><button id="ld">Dành cho tổ trưởng</button><button id="lv">Rời tổ trên máy này</button></div>`, '<button class="main" id="sy">Đồng bộ ngay</button>');
@@ -624,7 +671,7 @@ function group(move) {
     act('lv', async () => { // chỉ xóa bản trên máy khi máy chủ đã giữ đủ
       if (busy) await busy; if (!await sync()) return toast('Cần có mạng để lưu tiến độ trước khi rời.');
       const t = G.token; G = null; saveG(); await rpc('to_leave', { p_token: t }).catch(() => {});
-      put(keyOf(uid), null); saveP({ cur: null, list: people().list.filter(x => x.id !== uid) }); uid = null; history.replaceState(null, '', '#'); location.reload();
+      put(keyOf(uid), null); put(AKEY(), null); saveP({ cur: null, list: people().list.filter(x => x.id !== uid) }); uid = null; history.replaceState(null, '', '#'); location.reload();
     });
   } else {
     sheet('Vào tổ', `<div class="stack">${field('gc', 'Mã tổ', CODE)}${field('gn', 'Tên của bạn', `maxlength="60" autocomplete="name" value="${esc(S.name)}"`)}${field('gp', 'PIN riêng của bạn, ít nhất 4 số', PIN)}<p class="soft">Lần đầu vào thì tự chọn PIN và nhớ để dùng trên máy khác. Tiến độ trên máy này sẽ gộp vào tên bạn; tổ trưởng xem được tên và tiến độ.</p><div class="row acts"><button id="mk">Lập tổ mới</button><button id="ld">Tổ trưởng</button><button id="mc">Chuyển bằng mã</button></div></div>`, '<button class="main" id="jn">Vào tổ</button>');
@@ -849,8 +896,8 @@ if (S.still) spot = get(BKEY);
 if (inExam()) history.replaceState(null, '', '#tieu-de'); // tải lại trang giữa bài thi thì vào thẳng bài đang làm
 note('mo'); route();
 // Mở trang hoặc có mạng lại thì lấy bản mới; chỉ vẽ lại khi không cắt ngang bài đang làm.
-const fetchNew = () => sync().then(ok => { if (ok && !$('.sheet') && !location.hash && !document.activeElement?.matches('input')) route(); });
-addEventListener('online', () => { fetchNew(); record(); }); record(); let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 6e5) note('mo'); record(); /* rời trang quá 10 phút rồi quay lại thì tính là mở lại */ if (document.hidden ? JSON.stringify(mine()) !== synced : true) fetchNew(); }); fetchNew();
+const fetchNew = () => Promise.all([sync(), syncA()]).then(ok => { if (ok.some(Boolean) && !$('.sheet') && !location.hash && !document.activeElement?.matches('input')) route(); });
+addEventListener('online', () => { fetchNew(); record(); }); record(); let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 6e5) note('mo'); record(); /* rời trang quá 10 phút rồi quay lại thì tính là mở lại */ if (document.hidden ? dirty() : true) fetchNew(); }); fetchNew(); setTimeout(invite, 1500);
 // Mỗi lần online được mấy phút (kh_visits): chỉ đếm lúc trang đang hiện và có chạm, gõ hay cuộn trong 10 phút gần đây. Rời quá 10 phút rồi quay lại là lần mới, tải lại trang thì vẫn là lần cũ.
 const REST = 6e5, VKEY = KEY + '-lan'; let seenAt = Date.now(), touched = seenAt, visit = null; try { visit = JSON.parse(sessionStorage.getItem(VKEY)); } catch {}
 const beat = () => {

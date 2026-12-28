@@ -342,3 +342,95 @@ end $$;
 revoke execute on function public.kh_bao() from public, anon, authenticated;
 drop trigger if exists kh_bao on public.kh_visits;
 create trigger kh_bao after insert on public.kh_visits for each row execute function public.kh_bao();
+
+-- Tên kèm PIN: vào máy nào cũng học tiếp được. Mỗi tên một người, ai đặt PIN trước thì giữ tên. PIN chỉ lưu dạng băm, sai 5 lần khóa 15 phút.
+-- Quên PIN: chạy ./dat-lai-pin.sh
+create table if not exists public.kh_accounts (
+  user_id uuid primary key references public.kh_users on delete cascade,
+  name text not null,
+  name_key text not null unique,
+  pin_hash text not null,
+  state jsonb not null default '{}',
+  fails int not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.kh_tokens (
+  token_hash text primary key,
+  user_id uuid not null references public.kh_accounts on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index if not exists kh_tokens_user on public.kh_tokens (user_id);
+alter table public.kh_accounts enable row level security;
+alter table public.kh_tokens enable row level security;
+revoke all on public.kh_accounts, public.kh_tokens from public, anon, authenticated;
+
+create or replace function public.kh_state_ok(s jsonb) returns boolean
+language sql immutable set search_path = '' as
+$$ select coalesce(jsonb_typeof(s) = 'object' and octet_length(s::text) <= 100000 and jsonb_typeof(s->'e2') = 'object' and jsonb_typeof(s->'v') = 'object', false) $$;
+
+create or replace function public.ten_co(p_name text) returns json
+language sql stable security definer set search_path = '' as
+$$ select json_build_object('co', exists (select 1 from public.kh_accounts where name_key = public.kh_key(p_name))) $$;
+
+-- p_new: đặt PIN cho tên chưa ai giữ, p_id và p_state là mã và tiến độ đang có trên máy. Không p_new: vào bằng PIN đã đặt.
+create or replace function public.ten_vao(p_name text, p_pin text, p_new boolean, p_id uuid, p_state jsonb default null) returns json
+language plpgsql security definer set search_path = '' as $$
+declare a public.kh_accounts; t text; nm text := btrim(coalesce(p_name, '')); u uuid := coalesce(p_id, gen_random_uuid());
+begin
+  if char_length(nm) not between 1 and 60 then return json_build_object('error', 'name'); end if;
+  if coalesce(p_pin, '') !~ '^[0-9]{4,12}$' then return json_build_object('error', 'pin'); end if;
+  if p_new then
+    if (select count(*) from public.kh_accounts) >= 5000 then return json_build_object('error', 'full'); end if;
+    if exists (select 1 from public.kh_accounts where user_id = u) then u := gen_random_uuid(); end if;
+    begin
+      insert into public.kh_users (id, name) values (u, nm) on conflict (id) do nothing;
+      insert into public.kh_accounts (user_id, name, name_key, pin_hash, state)
+        values (u, nm, public.kh_key(nm), extensions.crypt(p_pin, extensions.gen_salt('bf', 8)), case when public.kh_state_ok(p_state) then p_state else '{}' end) returning * into a;
+    exception when unique_violation then return json_build_object('error', 'dacoten');
+    end;
+  else
+    select * into a from public.kh_accounts where name_key = public.kh_key(nm) for update;
+    if not found then return json_build_object('error', 'chuaco'); end if;
+    if a.locked_until > now() then return json_build_object('error', 'locked'); end if;
+    if extensions.crypt(p_pin, a.pin_hash) <> a.pin_hash then
+      update public.kh_accounts set fails = case when fails >= 4 then 0 else fails + 1 end,
+        locked_until = case when fails >= 4 then now() + interval '15 minutes' end where user_id = a.user_id;
+      return json_build_object('error', 'saipin');
+    end if;
+    update public.kh_accounts set fails = 0, locked_until = null where user_id = a.user_id;
+  end if;
+  t := encode(extensions.gen_random_bytes(24), 'hex');
+  insert into public.kh_tokens (token_hash, user_id) values (public.kh_hash(t), a.user_id);
+  return json_build_object('token', t, 'id', a.user_id, 'name', a.name, 'state', a.state);
+end $$;
+
+create or replace function public.ten_lay(p_token text) returns json
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select json_build_object('id', a.user_id, 'name', a.name, 'state', a.state) from public.kh_tokens t join public.kh_accounts a using (user_id)
+    where t.token_hash = public.kh_hash(p_token)), json_build_object('error', 'hetphien')) $$;
+
+create or replace function public.ten_luu(p_token text, p_state jsonb) returns json
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.kh_state_ok(p_state) then return json_build_object('error', 'state'); end if;
+  update public.kh_accounts a set state = p_state, updated_at = now() from public.kh_tokens t where t.token_hash = public.kh_hash(p_token) and a.user_id = t.user_id;
+  if not found then return json_build_object('error', 'hetphien'); end if;
+  return json_build_object('ok', true);
+end $$;
+
+create or replace function public.ten_doi(p_token text, p_name text) returns json
+language plpgsql security definer set search_path = '' as $$
+declare nm text := btrim(coalesce(p_name, ''));
+begin
+  if char_length(nm) not between 1 and 60 then return json_build_object('error', 'name'); end if;
+  update public.kh_accounts a set name = nm, name_key = public.kh_key(nm) from public.kh_tokens t where t.token_hash = public.kh_hash(p_token) and a.user_id = t.user_id;
+  if not found then return json_build_object('error', 'hetphien'); end if;
+  return json_build_object('ok', true);
+exception when unique_violation then return json_build_object('error', 'dacoten');
+end $$;
+revoke execute on function public.kh_state_ok(jsonb) from public, anon, authenticated;
+revoke execute on function public.ten_co(text), public.ten_vao(text, text, boolean, uuid, jsonb), public.ten_lay(text), public.ten_luu(text, jsonb), public.ten_doi(text, text) from public, authenticated;
+grant execute on function public.ten_co(text), public.ten_vao(text, text, boolean, uuid, jsonb), public.ten_lay(text), public.ten_luu(text, jsonb), public.ten_doi(text, text) to anon;
+notify pgrst, 'reload schema';

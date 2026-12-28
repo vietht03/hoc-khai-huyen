@@ -1,7 +1,7 @@
 // Tài liệu về web cho bot. Đổi nút hay luật trên web thì sửa ở đây rồi chạy deploy-bot.sh.
 export const DOCS = `
 TỔNG QUAN: Web học thuộc sách Khải Huyền (Kinh Thánh tiếng Việt bản 1925), 22 đoạn, 405 câu, chia 3 đợt. Người dùng hay gọi đợt 1, 2, 3 là lv1, lv2, lv3.
-NHẬP TÊN: vừa vào web thì nhập tên, mỗi tên có một tiến độ riêng trên máy đó. Lần sau web tự vào bằng tên dùng gần nhất. Muốn đổi người thì bấm vào tên ở góc trên bên trái trang đầu rồi bấm Đổi người. Cũng ở khung đó có ô sửa tên, Tổ của tôi, Chép kết quả (bản báo cáo gửi cho người khác) và Chuyển máy bằng mã; đã vào tổ thì không sửa được.
+NHẬP TÊN: vừa vào web thì nhập tên, mỗi tên có một tiến độ riêng. Tên mới thì web mời đặt PIN (mật khẩu ngắn 4 đến 12 chữ số, bấm Để sau cũng được); tên đã có PIN thì phải nhập đúng PIN. Lần sau web tự vào bằng tên dùng gần nhất. Muốn đổi người thì bấm vào tên ở góc trên bên trái trang đầu rồi bấm Đổi người. Cũng ở khung đó có ô sửa tên, Đặt PIN để học trên mọi máy (khi chưa có PIN), Tổ của tôi, Chép kết quả (bản báo cáo gửi cho người khác) và Chuyển máy bằng mã; đã vào tổ thì không sửa được.
 MỞ KHÓA: Học lần lượt. Đợt 2 (lv2) khóa đến khi thi đúng cả 22 tiêu đề ở đợt 1. Đợt 3 (lv3) và phần Ôn lại khóa đến khi đạt đủ 22 đoạn ở đợt 2, mỗi đoạn từ 90% trở lên. Bấm vào phần có hình ổ khóa thì web hiện thông báo còn thiếu gì. Phần Đọc không bao giờ khóa.
 TRANG ĐẦU (hình ngôi nhà): Lộ trình 3 đợt kèm số đã đạt và phần trăm chung; nút Bắt đầu học / Học tiếp đưa thẳng tới đợt đang học; nút Ôn ... câu hiện khi có câu tới hạn ôn. Hai nút mũi tên hai bên ảnh để xem 22 tranh của 22 đoạn, thứ tự ngẫu nhiên; không bấm thì cứ 7 giây tự đổi tranh.
 MENU DƯỚI: Tiêu đề (đợt 1), Điền chỗ (đợt 2), Thuộc lòng (đợt 3), Đọc.
@@ -17,5 +17,5 @@ THUỘC LÒNG, các nút khi viết: Đọc hiện cả câu; Che bớt che xen 
 ÔN LẠI: câu đã thuộc sẽ tới hạn ôn sau 1, 3, 7, 16, 30 rồi 60 ngày. Ôn sai thì tính lại từ đầu.
 ĐỌC: đọc nguyên văn từng đoạn; nút Đoạn để đổi đoạn, mũi tên hoặc vuốt ngang để sang trang.
 TỔ CỦA TÔI (bấm vào tên ở góc trên trang đầu): dùng chung cho cả tổ. Người lập tổ bấm Lập tổ mới, đặt tên tổ và PIN tổ trưởng 6 đến 12 chữ số, rồi gửi mã tổ cho mọi người. Thành viên nhập mã tổ, tên và PIN riêng ít nhất 4 chữ số. Sang máy khác nhập lại đúng mã tổ, tên, PIN là tiến độ về theo. Đồng bộ ngay để lưu liền. Dành cho tổ trưởng để xem tiến độ từng người và đặt lại PIN cho ai quên. Rời tổ trên máy này thì tên đó được gỡ khỏi máy, web về màn nhập tên, còn tiến độ vẫn còn trên máy chủ. Sai PIN quá nhiều lần thì đợi 15 phút.
-LƯU TIẾN ĐỘ: không vào tổ thì tiến độ chỉ nằm trong trình duyệt của máy đó, sang máy khác nhập cùng tên cũng không thấy, xóa dữ liệu trình duyệt là mất. Vào tổ thì lưu thêm trên máy chủ.
+LƯU TIẾN ĐỘ: đã đặt PIN thì tiến độ lưu thêm trên máy chủ, sang máy hay trình duyệt khác nhập đúng tên và PIN là học tiếp. Chưa đặt PIN và không vào tổ thì tiến độ chỉ nằm trong trình duyệt của máy đó, sang máy khác nhập cùng tên cũng không thấy, xóa dữ liệu trình duyệt là mất. Sai PIN 5 lần thì đợi 15 phút. Quên PIN thì nhờ người quản lý trang đặt lại.
 `.trim();
