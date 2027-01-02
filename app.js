@@ -510,24 +510,73 @@ function f2exam(V, lv) {
 const PASS4 = 80, SO = ['①', '②', '③', '④'], IDS = EXAM.flatMap((x, i) => x.a.map((_, k) => i + '.' + k)), M4 = IDS.length, part4 = id => { const [i, k] = id.split('.').map(Number); return [i, k, EXAM[i].a[k]]; };
 let m4 = 'hoc', cover = false, look4 = 0, looked4 = -1;
 const rich = t => esc(t).replace(/\n/g, '<br>'), mark4 = (i, k) => EXAM[i].a.length > 1 ? SO[k] : ic('but');
-// Chấm tự luận: so các từ mang nghĩa (đã gộp từ đồng nghĩa, bỏ từ đệm). Đúng khi có từ 70% từ của đáp án, đủ 70% con số (đoạn, câu, năm) và không chép lan man.
-// Ý có mũi tên, nhiều dòng hoặc ghi 1 ở cuối (thi.js) thì phải đúng cả thứ tự.
-const numword = s => s.normalize('NFC').toLowerCase().replace(/ba[\s-]*by[\s-]*l[ôo]n(e)?/g, 'babilon').replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/mười hai/g, ' 12 ').replace(/hai mươi bốn/g, ' 24 ').replace(/(?<!\p{L})(hai|ba|bốn|sáu|bảy|mười)(?!\p{L})/gu, w => ` ${{ hai: 2, ba: 3, bốn: 4, sáu: 6, bảy: 7, mười: 10 }[w]} `).replace(/(\d+)/g, ' số$1 ');
-const STOP = new Set('là của và với các những sự được bị đã sẽ đang tại ở trong vào cho bởi vì thì mà này đó nầy một cũng để có từ bằng đến ra lên về tức hay hoặc thuộc đoạn câu chương như rằng nên do khi còn nào gì ai điều việc năm trở h'.split(' ').flatMap(w => [loose(w), ...gist(w).split(' ')]));
-const list4 = s => gist(numword(s)).split(' ').filter(w => w && !STOP.has(w)), words4 = s => new Set(list4(s));
-const hits = (a, b) => { let n = 0; a.forEach(w => b.has(w) && n++); return n; };
-function inline4(want, typed, min) { // số từ đúng thứ tự trên tổng số từ của đáp án
-  const a = list4(want), b = list4(typed); let row = new Uint16Array(b.length + 1);
-  for (const w of a) { const up = row; row = new Uint16Array(b.length + 1); b.forEach((v, j) => { row[j + 1] = v === w ? up[j] + 1 : Math.max(up[j + 1], row[j]); }); }
-  return row[b.length] / a.length >= min;
+// Chấm tự luận nhẹ tay: bỏ dấu, gộp từ đồng nghĩa (DONG của lv1 và DONG4, muốn thêm thì ghi vào đây), bỏ từ đệm, gõ nhầm một chữ cái vẫn tính.
+// Đúng khi có từ 60% từ mang nghĩa của đáp án, đủ 70% con số (đoạn, câu, năm) và không chép lan man. Ý có mũi tên, nhiều dòng hoặc ghi 1 ở cuối (thi.js) thì phải đúng cả thứ tự.
+const DONG4 = `chúa jesus, chúa giê su, đức chúa jesus, đức chúa giê su, chúa jêsus, đức chúa jêsus, đức chúa jêsus christ, chúa giê xu, jesus, giê su
+hiện thực, thực tế, thực tại
+dối, sai trật, sai lầm
+chiến thắng, thắng, đắc thắng, thắng trận
+chiến đấu, tranh chiến, đánh trận, giao chiến
+kẻ, người, những kẻ, những người, ai
+đóng ấn, niêm ấn, ấn chứng
+gặt, thu hoạch, gặt hái, thu hoạch về
+hạt giống, giống
+sứ đồ, môn đồ, tông đồ
+quyền thế, quyền lực, cầm quyền, có quyền
+tôi tớ, đầy tớ
+bầy lũ, bè lũ, bọn, lũ
+đoàn dân, đám đông, đoàn người, vô số người
+xuất hiện, hiện ra, hiện đến
+trở lại, tái lâm, đến lần thứ hai
+ý nghĩa, nghĩa
+trọn vẹn, đầy đủ, hoàn toàn
+thế gian, thế giới, trần gian
+ngôi lời, lời, lời chúa, đạo
+tiên tri, ngôn sứ
+địa ngục, hỏa ngục
+hình phạt, trừng phạt, sự phạt
+đời đời, vĩnh cửu, mãi mãi, vĩnh viễn
+ăn năn hối cãi, ăn năn, hối cãi
+xác thịt, thể xác, thân xác, thân thể
+đăng ký, ghi tên, ghi danh
+ảo ảnh, dị tượng, khải tượng
+con trai, con cái
+cơ nghiệp, gia nghiệp, sản nghiệp
+ma na, mana, man na
+nhận biết, hiểu, hiểu biết, biết
+thông đạt, thấu hiểu, thông hiểu
+truyền thống, cũ
+bại hoại, hư hoại, suy đồi
+sách giải kinh, chú giải, sách chú giải
+biến hóa, biến đổi, thay đổi
+vì, bởi vì, tại vì, do
+hiện thực chưa xuất hiện, hiện thực chưa hiện ra, hiện thực chưa có, chưa có hiện thực, chưa xuất hiện hiện thực, thực tế chưa xuất hiện
+satan, satan thần của rồng, satan thần rồng, satan là thần của rồng, thần của rồng
+khải, khải huyền, kh`;
+const numword = s => s.normalize('NFC').toLowerCase().replace(/ba[\s-]*by[\s-]*l[ôo]n(e)?/g, 'babilon').replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(/(?<!\p{L})(mười hai|muoi hai)(?!\p{L})/gu, ' 12 ').replace(/(?<!\p{L})(hai mươi bốn|hai muoi bon)(?!\p{L})/gu, ' 24 ').replace(/(?<!\p{L})(hai|ba|bốn|bon|sáu|bảy|bẩy|bay|mười|muoi)(?!\p{L})/gu, w => ` ${{ hai: 2, ba: 3, bốn: 4, bon: 4, sáu: 6, bảy: 7, bẩy: 7, bay: 7, mười: 10, muoi: 10 }[w]} `).replace(/(\d+)/g, ' s$1 ');
+const nodau = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+const merge4 = keys => { const re = new RegExp(`(?<= )(${[...keys.keys()].sort((a, b) => b.length - a.length).join('|')})(?= )`, 'g'); return s => ` ${s} `.replace(re, w => keys.get(w)).trim(); };
+const GOC4 = new Map(`${DONG}\n${DONG4}`.split('\n').flatMap(l => { const g = l.split(', ').map(w => bare(numword(w))).filter(Boolean); return g.map(w => [w, g[0]]); }));
+const syn4 = merge4(GOC4), syn4x = merge4(new Map([...GOC4].map(([a, b]) => [nodau(a), nodau(b)]).filter(([a]) => a.includes(' ') || a.length > 5))); // từ ngắn bỏ dấu dễ trùng nhau (ấn, ăn) nên chỉ gộp khi còn đủ dấu
+const STOP = new Set('là của và với cùng các những sự được bị đã sẽ đang tại ở trong vào cho bởi vì thì mà này đó nầy một cũng để có từ bằng đến ra lên về tức hay hoặc thuộc đoạn câu chương như rằng nên do khi còn nào gì ai điều việc năm trở trước h'.split(' ').flatMap(w => [nodau(w), ...nodau(syn4(bare(w))).split(' ')]).filter(w => w !== 'nguoi' && w !== 'ke'));
+const list4 = (s, x) => syn4x(x ? nodau(bare(numword(nodau(s)))) : nodau(syn4(bare(numword(s))))).replace(/(duc )?chua troi/g, 'thuongde').replace(/(duc )?chua jesus/g, 'jesus').split(' ').filter(w => w && !STOP.has(w)); // x: so hoàn toàn không dấu, cho người gõ không dấu
+const near4 = (a, b) => { // giống nhau, hoặc từ dài từ 5 chữ cái mà lệch đúng một chữ
+  if (a === b) return true; if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1 || /\d/.test(a + b)) return false;
+  let i = 0; while (a[i] === b[i]) i++; return a.slice(i + (a.length >= b.length)) === b.slice(i + (b.length >= a.length)); };
+const hits = (a, b) => { const B = [...b]; let n = 0; a.forEach(w => (b.has(w) || B.some(v => near4(w, v))) && n++); return n; };
+function inline4(a, b) { // số từ đúng thứ tự, và số từ chung không kể thứ tự
+  let row = new Uint16Array(b.length + 1), both = 0; const rest = [...b];
+  for (const w of a) { const up = row; row = new Uint16Array(b.length + 1); b.forEach((v, j) => { row[j + 1] = near4(v, w) ? up[j] + 1 : Math.max(up[j + 1], row[j]); }); const k = rest.findIndex(v => near4(v, w)); if (k >= 0) { both++; rest.splice(k, 1); } }
+  return [row[b.length], both];
 }
-function right4(want, typed, order = false) {
-  const got = words4(typed); if (!got.size) return false;
-  const all = words4(want), core = words4(want.replace(/\s*\([^)]*\)/g, '')), isN = w => /^sô?ố?\p{M}*\d+$/u.test(w) || /\d/.test(w), nums = s => new Set([...s].filter(isN));
-  const wn = nums(core), gn = nums(got), an = nums(all);
-  return hits(core, got) >= .7 * core.size && hits(wn, gn) >= .7 * wn.size && hits(gn, an) >= .7 * gn.size && hits(got, all) >= .45 * got.size && [...wn].every(w => !/\d{3}/.test(w) || gn.has(w))
-    && (order || want.includes('→') ? inline4(want, typed, .9) : !want.includes('\n') || inline4(want, typed, list4(want).length > 16 ? .65 : .8)); // năm và 144.000 thì bắt buộc đúng
+function fit4(want, typed, order, x) {
+  const a = list4(want, x), b = list4(typed, x), got = new Set(b); if (!got.size) return false;
+  const all = new Set(a), core = new Set(list4(want.replace(/\s*\([^)]*\)/g, ''), x)), nums = s => new Set([...s].filter(w => /\d/.test(w)));
+  const wn = nums(core), gn = nums(got), an = nums(all), miss = wn.size - hits(wn, gn), odd = gn.size - hits(gn, an), [line, both] = inline4(a, b);
+  return hits(core, got) >= .6 * core.size && miss <= .3 * wn.size && odd <= .3 * gn.size && !(miss && odd && wn.size < 7) && hits(got, all) >= .45 * got.size && [...wn].every(w => !/\d{3}/.test(w) || gn.has(w)) // năm và 144.000 thì bắt buộc đúng
+    && (order || want.includes('→') ? line >= .95 * both && both > .6 * a.length : !want.includes('\n') || (a.length > 16 ? line >= .6 * a.length : line >= .95 * both && both >= .7 * a.length));
 }
+const right4 = (want, typed, order = false) => fit4(want, typed, order) || fit4(want, typed, order, true);
 function grad() {
   app.innerHTML = `<div class="wrap g4"><div class="top">${seg('m4', [['hoc', 'Học'], ['luyen', 'Luyện'], ['thi', 'Thi']], m4)}</div><div id="p" class="body"></div></div>`;
   onSeg('m4', v => { m4 = v; grad(); }); ({ hoc: t4study, luyen: t4quiz, thi: t4exam })[m4]();
@@ -576,7 +625,7 @@ const wrote4 = a => IDS.filter(id => a[id]?.trim()).length, got4 = (r, i) => EXA
 function t4exam() {
   if (S.g4) return t4write();
   const r = S.r4;
-  $('#p').innerHTML = `<div class="mid"><div class="cert"><span class="mu">${ic('mu')}</span><small>Trung tâm truyền giáo Cơ đốc giáo Si-ôn</small><h2>Bài thi tốt nghiệp tổng hợp</h2><div class="three"><span><b>${EXAM.length}</b>câu hỏi</span><span><b>${M4}</b>ý nhỏ</span><span><b>${M4}</b>điểm</span></div>${S.b4 != null ? `<p class="best">${S.e4 ? `${ic('dau')}Đã đạt ngày ${esc(S.e4)} · ` : ''}Điểm cao nhất ${S.b4}/${M4}</p>` : ''}</div><ul class="luat"><li>Tự viết đáp án, mỗi ý ①②③④ đúng được 1 điểm. Đạt từ ${PASS4} điểm.</li><li>Viết đúng ý là được tính, nhưng đoạn, câu, năm phải đúng số.</li><li>Bài viết dở được tự lưu, lúc nào vào cũng làm tiếp được.</li></ul><div class="row acts">${r ? '<button id="rv">Xem bài vừa chấm</button>' : ''}<button class="main" id="st4">${r ? 'Thi lại' : 'Bắt đầu thi'}</button></div></div>`;
+  $('#p').innerHTML = `<div class="mid"><div class="cert"><span class="mu">${ic('mu')}</span><small>Trung tâm truyền giáo Cơ đốc giáo Si-ôn</small><h2>Bài thi tốt nghiệp tổng hợp</h2><div class="three"><span><b>${EXAM.length}</b>câu hỏi</span><span><b>${M4}</b>ý nhỏ</span><span><b>${M4}</b>điểm</span></div>${S.b4 != null ? `<p class="best">${S.e4 ? `${ic('dau')}Đã đạt ngày ${esc(S.e4)} · ` : ''}Điểm cao nhất ${S.b4}/${M4}</p>` : ''}</div><ul class="luat"><li>Tự viết đáp án, mỗi ý ①②③④ đúng được 1 điểm. Đạt từ ${PASS4} điểm.</li><li>Chấm nhẹ tay: sai dấu hay dùng từ đồng nghĩa vẫn được tính. Riêng đoạn, câu, năm phải đúng số.</li><li>Bài viết dở được tự lưu, lúc nào vào cũng làm tiếp được.</li></ul><div class="row acts">${r ? '<button id="rv">Xem bài vừa chấm</button>' : ''}<button class="main" id="st4">${r ? 'Thi lại' : 'Bắt đầu thi'}</button></div></div>`;
   $('#st4').onclick = () => { S.g4 = { a: {}, i: 0, t: Date.now() }; store(); t4write(); }; if (r) $('#rv').onclick = t4done;
 }
 function t4write(page = 0) {
@@ -839,7 +888,7 @@ function chat() {
     let t, err;
     try {
       const r = await fetch(`${DB.url.replace(/\/+$/, '')}/functions/v1/bot`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, old, p: { e1: !!S.e1, b: S.best1 || 0, d2: done2(), d3: done3(), d4: S.b4 || 0 } }), signal: AbortSignal.timeout(30000) });
-      const o = await r.json().catch(() => ({})); t = o.a; if (!t) err = o.error === 'limit' ? 'limit' : 'down';
+      const o = await r.json().catch(() => ({})); t = o.a && o.a.replace(/(khải[\s-]+h)(?:uyện|uyển|uyến)/gi, (w, k) => k + (w === w.toUpperCase() ? 'UYỀN' : 'uyền')); if (!t) err = o.error === 'limit' ? 'limit' : 'down';
     } catch { err = 'net'; }
     if (err) talk.at(-1).err = true; talk.push({ t: t || BOTERR[err], err: !!err }); waiting = false; chat.draw();
   };
