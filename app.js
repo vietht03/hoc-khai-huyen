@@ -93,7 +93,7 @@ con rồng, rồng
 nhận, nhận lấy, lãnh, mang
 con thú, thú
 trái đầu mùa, quả đầu mùa, hoa quả đầu mùa
-si ôn, zion
+si ôn, zion, sion
 nơi thánh, chỗ thánh, thánh sở
 đền tạm, lều tạm, trại tạm
 chứng cớ, chứng cứ, bằng chứng
@@ -108,7 +108,14 @@ tham dự vào, tham dự, tham gia, tham gia vào, dự phần, dự phần và
 sống lại, phục sinh
 lần thứ nhất, lần đầu, lần đầu tiên, thứ nhất
 scj, shincheonji
-thành thánh, thánh thành, thành phố thánh`;
+thành thánh, thánh thành, thành phố thánh
+mười hai, 12
+mầu nhiệm, huyền nhiệm, bí mật
+đồ ăn, thức ăn
+kết hôn, hôn nhân, cưới
+sụp đổ, đổ sụp, sụp
+thờ lạy, thờ phượng, thờ phụng
+linh, linh hồn`;
 const bare = s => ` ${loose(s)} `.replace(BO, '').trim(), GOC = new Map(DONG.split('\n').flatMap(l => { const g = l.split(', ').map(bare); return g.map(w => [w, g[0]]); }));
 const DONGRE = new RegExp(`(?<= )(${[...GOC.keys()].sort((a, b) => b.length - a.length).join('|')})(?= )`, 'g'), gist = s => ` ${bare(s)} `.replace(DONGRE, w => GOC.get(w)).trim();
 const toks = s => plain(s).match(/[\p{L}\p{M}\p{N}]+|[^\s\p{L}\p{M}\p{N}]/gu) || [];
