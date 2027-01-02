@@ -506,9 +506,9 @@ function f2exam(V, lv) {
 }
 
 /* ---------- Đợt 4: thi tốt nghiệp (thi.js), không khóa ---------- */
-// S.b4: điểm thi cao nhất, S.e4: ngày đạt, S.l4: lượt luyện đủ 100 ý tốt nhất, S.q4: lượt luyện đang làm, S.g4: bài thi đang viết (rời đi vẫn giữ), S.r4: bài vừa chấm. Ý số k của câu i có mã "i.k".
+// S.b4: điểm thi cao nhất, S.e4: ngày đạt, S.l4: lượt luyện đủ 100 ý tốt nhất, S.q4: lượt luyện đang làm, S.g4: bài thi đang viết (rời đi vẫn giữ, t: lúc sửa cuối), S.z4: lúc nộp gần nhất, S.r4: bài vừa chấm. Ý số k của câu i có mã "i.k".
 const PASS4 = 80, SO = ['①', '②', '③', '④'], IDS = EXAM.flatMap((x, i) => x.a.map((_, k) => i + '.' + k)), M4 = IDS.length, part4 = id => { const [i, k] = id.split('.').map(Number); return [i, k, EXAM[i].a[k]]; };
-let m4 = 'hoc', cover = false;
+let m4 = 'hoc', cover = false, look4 = 0, looked4 = -1;
 const rich = t => esc(t).replace(/\n/g, '<br>'), mark4 = (i, k) => EXAM[i].a.length > 1 ? SO[k] : ic('but');
 // Chấm tự luận: so các từ mang nghĩa (đã gộp từ đồng nghĩa, bỏ từ đệm). Đúng khi có từ 70% từ của đáp án, đủ 70% con số (đoạn, câu, năm) và không chép lan man.
 // Ý có mũi tên, nhiều dòng hoặc ghi 1 ở cuối (thi.js) thì phải đúng cả thứ tự.
@@ -545,7 +545,7 @@ function t4study(page = 0) {
   $('#p').innerHTML = `${pick4(i, `<button id="cv" aria-pressed="${cover}">${ic(cover ? 'mat' : 'che')}${cover ? 'Hiện đáp án' : 'Che đáp án'}</button>`)}<div class="pg">${qcard(i)}<ol class="ans">${EXAM[i].a.map(([, t], k) => `<li><b class="so">${mark4(i, k)}</b><div${cover ? ' class="hid4" role="button" tabindex="0" aria-label="Chạm để xem đáp án"' : ''}>${rich(t)}</div></li>`).join('')}</ol></div>`;
   $('#qp').onclick = () => board('Chọn câu', i, () => ['', ''], n => go(n)); $('#cv').onclick = () => { cover = !cover; t4study(); };
   $$('.hid4').forEach(b => { b.onclick = () => { b.classList.remove('hid4'); b.removeAttribute('role'); b.removeAttribute('tabindex'); b.removeAttribute('aria-label'); }; b.onkeydown = x => { if (x.key === 'Enter' || x.key === ' ') { x.preventDefault(); b.click(); } }; });
-  pager($('.pg'), { page, ...turn(i, go) });
+  pager($('.pg'), { page, ...turn(i, go) }); clearTimeout(look4); if (looked4 !== i) look4 = setTimeout(() => { if ($('#cv') && S.c4 === i) { looked4 = i; note('xem', { page: 'tot-nghiep', lv: 4, ch: i + 1 }); } }, 3000); // dừng ở một câu 3 giây thì ghi là đã xem
 }
 // Trắc nghiệm 4 đáp án: lượt nhanh 20 ý hoặc đủ 100 ý, câu sai hỏi lại ở cuối. Lượt dở nằm trong S.q4 nên lần sau vào làm tiếp.
 function t4quiz() {
@@ -576,8 +576,8 @@ const wrote4 = a => IDS.filter(id => a[id]?.trim()).length, got4 = (r, i) => EXA
 function t4exam() {
   if (S.g4) return t4write();
   const r = S.r4;
-  $('#p').innerHTML = `<div class="mid"><div class="cert"><span class="mu">${ic('mu')}</span><small>Trung tâm truyền giáo Cơ đốc giáo Si-ôn</small><h2>Bài thi tốt nghiệp tổng hợp</h2><div class="three"><span><b>${EXAM.length}</b>câu hỏi</span><span><b>${M4}</b>ý nhỏ</span><span><b>${M4}</b>điểm</span></div>${S.b4 != null ? `<p class="best">${S.e4 ? `${ic('dau')}Đã đạt ngày ${esc(S.e4)} · ` : ''}Điểm cao nhất ${S.b4}/${M4}</p>` : ''}</div><ul class="luat"><li>Tự viết đáp án, mỗi ý ①②③④ đúng được 1 điểm. Đạt từ ${PASS4} điểm.</li><li>Viết đúng ý là được tính, nhưng đoạn, câu, năm phải đúng số.</li><li>Bài viết dở được giữ trên máy này, lúc nào vào cũng làm tiếp được.</li></ul><div class="row acts">${r ? '<button id="rv">Xem bài vừa chấm</button>' : ''}<button class="main" id="st4">${r ? 'Thi lại' : 'Bắt đầu thi'}</button></div></div>`;
-  $('#st4').onclick = () => { S.g4 = { a: {}, i: 0 }; store(); t4write(); }; if (r) $('#rv').onclick = t4done;
+  $('#p').innerHTML = `<div class="mid"><div class="cert"><span class="mu">${ic('mu')}</span><small>Trung tâm truyền giáo Cơ đốc giáo Si-ôn</small><h2>Bài thi tốt nghiệp tổng hợp</h2><div class="three"><span><b>${EXAM.length}</b>câu hỏi</span><span><b>${M4}</b>ý nhỏ</span><span><b>${M4}</b>điểm</span></div>${S.b4 != null ? `<p class="best">${S.e4 ? `${ic('dau')}Đã đạt ngày ${esc(S.e4)} · ` : ''}Điểm cao nhất ${S.b4}/${M4}</p>` : ''}</div><ul class="luat"><li>Tự viết đáp án, mỗi ý ①②③④ đúng được 1 điểm. Đạt từ ${PASS4} điểm.</li><li>Viết đúng ý là được tính, nhưng đoạn, câu, năm phải đúng số.</li><li>Bài viết dở được tự lưu, lúc nào vào cũng làm tiếp được.</li></ul><div class="row acts">${r ? '<button id="rv">Xem bài vừa chấm</button>' : ''}<button class="main" id="st4">${r ? 'Thi lại' : 'Bắt đầu thi'}</button></div></div>`;
+  $('#st4').onclick = () => { S.g4 = { a: {}, i: 0, t: Date.now() }; store(); t4write(); }; if (r) $('#rv').onclick = t4done;
 }
 function t4write(page = 0) {
   const g = S.g4, i = g.i, x = EXAM[i], go = (n, p) => { g.i = n; store(); t4write(p); }, last = i === EXAM.length - 1;
@@ -585,8 +585,9 @@ function t4write(page = 0) {
   $('#p').innerHTML = `${pick4(i, '<button id="nop">Nộp bài</button>')}<div class="tien4">${bar(wrote4(g.a) / M4)}<small id="w4"></small></div><div class="pg exam">${qcard(i)}<ol class="ans w">${x.a.map((_, k) => `<li><b class="so">${mark4(i, k)}</b><textarea id="w${k}" class="td" rows="1" enterkeyhint="${k < x.a.length - 1 ? 'next' : 'done'}" aria-label="Đáp án ${x.a.length > 1 ? 'ý ' + (k + 1) : ''} câu ${i + 1}" placeholder="Viết đáp án" ${noAuto}></textarea></li>`).join('')}</ol></div>`;
   const count = () => { const n = wrote4(g.a); $('#w4').textContent = `Đã viết ${n}/${M4} ý`; $('.tien4 i').style.width = n / M4 * 100 + '%'; }; count();
   const grow = e => { e.style.height = 'auto'; e.style.height = e.scrollHeight + e.offsetHeight - e.clientHeight + 'px'; };
+  let pen = 0; const wrote1 = () => { if (!pen) return; clearTimeout(pen); pen = 0; note('viet', { lv: 4, ch: i + 1, score: x.a.filter((_, k) => g.a[i + '.' + k]?.trim()).length, total: x.a.length }); };
   x.a.forEach((_, k) => { const e = $('#w' + k), next = () => $('#w' + (k + 1)) ? $('#w' + (k + 1)).focus() : e.blur(); e.value = g.a[i + '.' + k] || ''; noPaste(e);
-    e.oninput = () => { const br = e.value.includes('\n'); if (br) e.value = e.value.replace(/\s*\n\s*/g, ' ').trimEnd(); g.a[i + '.' + k] = e.value; store(); grow(e); count(); if (br) setTimeout(next); };
+    e.oninput = () => { const br = e.value.includes('\n'); if (br) e.value = e.value.replace(/\s*\n\s*/g, ' ').trimEnd(); g.a[i + '.' + k] = e.value; g.t = Date.now(); save(); grow(e); count(); clearTimeout(pen); pen = setTimeout(wrote1, 3000); if (br) setTimeout(next); }; e.onchange = wrote1;
     e.onkeydown = z => { if (z.key === 'Enter' && !z.isComposing) { z.preventDefault(); next(); } }; });
   const fit = () => $$('.td').forEach(grow); fit(); const t = turn(i, go); if (last) t.next = () => hand();
   const pg = pager($('.pg'), { page, ...t }); document.fonts?.ready.then(() => { fit(); pg.draw(); });
@@ -594,7 +595,7 @@ function t4write(page = 0) {
   const hand = () => {
     const left = M4 - wrote4(g.a), e = pop('Nộp bài?', `<p>${left ? `Còn <b>${left} ý</b> chưa viết, các ý này sẽ không có điểm.` : 'Đã viết đủ cả 100 ý.'} Nộp rồi thì không sửa được nữa.</p>`, '<button class="main" id="ok4">Nộp bài</button><button class="ghost" id="no4">Làm tiếp</button>', left ? 'canh' : 'dau');
     $('#no4').onclick = e.shut; $('#ok4').onclick = () => {
-      const ok = IDS.filter(id => right4(part4(id)[2][1], g.a[id] || '', part4(id)[2][4])), n = ok.length; S.r4 = { a: g.a, ok, at: today() }; S.g4 = null;
+      const ok = IDS.filter(id => right4(part4(id)[2][1], g.a[id] || '', part4(id)[2][4])), n = ok.length; S.r4 = { a: g.a, ok, at: today() }; S.g4 = null; S.z4 = Date.now(); wrote1(); EXAM.forEach((y, j) => push({ k: 'cham', lv: 4, ch: j + 1, score: got4(S.r4, j), total: y.a.length }));
       S.b4 = Math.max(S.b4 || 0, n); if (n >= PASS4) S.e4 ||= today(); save(); logExam({ lv: 4, score: n, total: M4 }); e.remove(); t4done();
     };
   }; $('#nop').onclick = hand;
@@ -602,7 +603,7 @@ function t4write(page = 0) {
 function t4done() {
   const r = S.r4, n = r.ok.length, ok = n >= PASS4, mark = i => { const g = got4(r, i), t = EXAM[i].a.length; return g === t ? ['ok', 'đúng hết'] : g ? ['half', `đúng ${g}/${t}`] : ['no', 'sai']; };
   $('#p').innerHTML = `<div class="pg"><div class="kq ${ok ? 'dat' : ''}">${dial(n, M4)}<div><h2>${ok ? 'Chúc mừng, bạn đã đạt!' : 'Chưa đạt, cố lên nhé'}</h2><p class="soft">${ok ? `Bài thi ngày ${esc(r.at)}.` : `Còn thiếu ${PASS4 - n} điểm để đạt ${PASS4}.`} Chạm vào từng câu để xem đáp án.</p></div></div><p class="soft leg"><i class="ok"></i>Đúng hết <i class="half"></i>Đúng một phần <i class="no"></i>Sai</p><div class="chs vs b40 diem">${EXAM.map((_, i) => { const [c, t] = mark(i); return `<button data-i="${i}" class="${c}" aria-label="Câu ${i + 1}, ${t}">${i + 1}</button>`; }).join('')}</div></div><div class="row acts"><button id="hm">Về đầu phần thi</button><button class="main" id="ag4">Thi lại</button></div>`;
-  pager($('.pg')); $$('.b40 button').forEach(b => b.onclick = () => t4look(+b.dataset.i)); $('#hm').onclick = () => grad(); $('#ag4').onclick = () => { S.g4 = { a: {}, i: 0 }; store(); t4write(); };
+  pager($('.pg')); $$('.b40 button').forEach(b => b.onclick = () => t4look(+b.dataset.i)); $('#hm').onclick = () => grad(); $('#ag4').onclick = () => { S.g4 = { a: {}, i: 0, t: Date.now() }; store(); t4write(); };
 }
 function t4look(i, page = 0) {
   const r = S.r4, go = (n, p) => t4look(n, p);
@@ -708,7 +709,7 @@ async function record() {
 }
 const push = x => { S.log = [...(S.log || []), { id: uuid(), t: Date.now(), ...x }].slice(-3000); store(); };
 const logExam = x => { push(x); record(); };
-// k: mo (mở trang), xem (vào một mục), luyen (trả lời một câu hay một ô), xong (xong một phần hay một lượt), dapan (xem đáp án), lamlai (khởi động lại). Gom 3 giây gửi một lần.
+// k: mo (mở trang), xem (vào một mục), luyen (trả lời một câu hay một ô), xong (xong một phần hay một lượt), dapan (xem đáp án), lamlai (khởi động lại), viet (viết đáp án một câu lv4), cham (kết quả từng câu khi nộp bài lv4). Gom 3 giây gửi một lần.
 const note = (k, x = {}) => { if (uid === null || !online()) return; push({ k, ...x }); soon ||= setTimeout(record, 3000); };
 // Gộp hai bản: phần nào đã đạt ở một trong hai bên thì giữ, không bao giờ mất.
 function merge(o) {
@@ -716,13 +717,16 @@ function merge(o) {
   const num = x => Number.isFinite(+x) ? +x : 0;
   if (o.e1) S.e1 ||= String(o.e1);
   if (o.e4) S.e4 ||= String(o.e4); for (const k of ['b4', 'l4']) { const n = Math.min(M4, Math.max(num(S[k]), num(o[k]))); if (n) S[k] = n; }
+  // bài thi lv4 đang viết: bản sửa sau cùng được giữ; bài đã nộp ở máy khác thì bỏ
+  const z4 = Math.max(num(S.z4), num(o.z4)), w4 = o.g4; if (z4) S.z4 = z4; if (S.g4 && num(S.g4.t) < z4) S.g4 = null;
+  if (w4 && w4.a && typeof w4.a === 'object' && num(w4.t) > Math.max(z4, num(S.g4?.t))) { const a = {}; for (const id of IDS) if (typeof w4.a[id] === 'string') a[id] = w4.a[id].slice(0, 1500); S.g4 = Object.assign(S.g4 || {}, { a, i: Math.max(0, Math.min(EXAM.length - 1, num(w4.i) | 0)), t: num(w4.t) }); }
   S.best1 = Math.max(num(S.best1), num(o.best1)); S.l1 = Math.min(N, Math.max(num(S.l1), num(o.l1)));
   for (const [c, p] of Object.entries(o.z2 || {})) if (BOOK[c - 1] && Array.isArray(p)) (S.z2 ||= {})[c] = [...new Set([...(S.z2[c] || []), ...p])].filter(i => Number.isInteger(i) && i >= 0 && i < parts2(c)).sort((a, b) => a - b);
   for (const k of ['e2', 'h2']) for (const [c, p] of Object.entries(o[k] || {})) if (BOOK[c - 1]) (S[k] ||= {})[c] = Math.max(num(S[k][c]), num(p));
   for (const [k, x] of Object.entries(o.v || {})) { const [c, n] = k.split(':'), a = S.v[k]; if (!BOOK[c - 1]?.v[n - 1] || !x) continue; const b = { n: Math.max(0, Math.min(GAPS.length - 1, num(x.n) | 0)), d: num(x.d) }, w = !a || b.d > a.d ? b : { ...a }; if (x.h || a?.h) w.h = 1; S.v[k] = w; }
   for (const b of Array.isArray(o.book) ? o.book : []) if (b?.name && !S.book.some(x => x.name === b.name)) S.book.push({ name: String(b.name), date: String(b.date || '') });
 }
-const mine = () => ({ e1: S.e1, best1: S.best1 || 0, l1: S.l1 || 0, z2: S.z2 || {}, e2: S.e2, h2: S.h2 || {}, v: S.v, b4: S.b4 || 0, l4: S.l4 || 0, e4: S.e4 || null, book: S.book.filter(b => b.name === S.name) });
+const mine = () => ({ e1: S.e1, best1: S.best1 || 0, l1: S.l1 || 0, z2: S.z2 || {}, e2: S.e2, h2: S.h2 || {}, v: S.v, b4: S.b4 || 0, l4: S.l4 || 0, e4: S.e4 || null, z4: S.z4 || 0, g4: S.g4 || null, book: S.book.filter(b => b.name === S.name) });
 function sync() {
   if (!online() || !G) return Promise.resolve(false);
   return busy ||= (async () => {
@@ -834,7 +838,7 @@ function chat() {
     q = q.trim(); if (!q || waiting) return; const old = talk.filter(m => !m.err).slice(-6); talk.push({ me: true, t: q }); inp.value = ''; waiting = true; chat.draw();
     let t, err;
     try {
-      const r = await fetch(`${DB.url.replace(/\/+$/, '')}/functions/v1/bot`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, old, p: { e1: !!S.e1, b: S.best1 || 0, d2: done2(), d3: done3() } }), signal: AbortSignal.timeout(30000) });
+      const r = await fetch(`${DB.url.replace(/\/+$/, '')}/functions/v1/bot`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, old, p: { e1: !!S.e1, b: S.best1 || 0, d2: done2(), d3: done3(), d4: S.b4 || 0 } }), signal: AbortSignal.timeout(30000) });
       const o = await r.json().catch(() => ({})); t = o.a; if (!t) err = o.error === 'limit' ? 'limit' : 'down';
     } catch { err = 'net'; }
     if (err) talk.at(-1).err = true; talk.push({ t: t || BOTERR[err], err: !!err }); waiting = false; chat.draw();

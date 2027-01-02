@@ -227,7 +227,7 @@ alter table public.kh_exams enable row level security;
 revoke all on public.kh_users, public.kh_exams from public, anon, authenticated;
 
 -- Mọi hoạt động ngoài lượt thi. kind: mo (mở trang), xem (vào một mục, page), luyen (trả lời một câu hay một ô, đúng là 1/1), xong (xong một phần hay một lượt),
--- dapan (xem đáp án), lamlai (khởi động lại). level: de, tb, kho. part: phần 3 câu của lv2.
+-- dapan (xem đáp án), lamlai (khởi động lại), viet (viết đáp án một câu lv4: số ý đã viết), cham (điểm từng câu khi nộp bài lv4). level: de, tb, kho. part: phần 3 câu của lv2.
 alter table public.kh_users add column if not exists l1 int not null default 0;     -- lượt luyện tiêu đề tốt nhất
 alter table public.kh_users add column if not exists easy int not null default 0;   -- số khải xong mức Dễ
 alter table public.kh_users add column if not exists hard int not null default 0;   -- số khải đạt mức Khó
@@ -281,7 +281,7 @@ begin
       select (e->>'id')::uuid, p_id, e->>'k', (e->>'lv')::int, (e->>'ch')::int, (e->>'vs')::int, left(e->>'level', 10), (e->>'part')::int, left(e->>'page', 20),
         (e->>'score')::int, (e->>'total')::int, now() - least(coalesce((e->>'ago')::bigint, 0), 31536000000) * interval '1 millisecond'
       from jsonb_array_elements(p_logs) e
-      where case when jsonb_typeof(e) = 'object' then coalesce(e->>'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and coalesce(e->>'k', '') in ('mo', 'xem', 'luyen', 'xong', 'dapan', 'lamlai')
+      where case when jsonb_typeof(e) = 'object' then coalesce(e->>'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and coalesce(e->>'k', '') in ('mo', 'xem', 'luyen', 'xong', 'dapan', 'lamlai', 'viet', 'cham')
         and coalesce(e->>'lv', '1') ~ '^[1-4]$' and coalesce(e->>'ch', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'vs', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'part', '0') ~ '^[0-9]{1,2}$'
         and coalesce(e->>'score', '0') ~ '^[0-9]{1,5}$' and coalesce(e->>'total', '0') ~ '^[0-9]{1,5}$' and coalesce(e->>'ago', '0') ~ '^[0-9]{1,15}$' else false end
       on conflict (id) do nothing;
