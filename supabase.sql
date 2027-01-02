@@ -209,7 +209,7 @@ create table if not exists public.kh_users (
   created_at timestamptz not null default now(),
   seen_at timestamptz not null default now()
 );
--- lv 1: thi tiêu đề; lv 2: điền chỗ trống (ch: khải, level: tb hoặc kho); lv 3: viết lại một câu (ch: khải, vs: câu, đúng là 1/1).
+-- lv 4: thi tốt nghiệp, 100 điểm; lv 1: thi tiêu đề; lv 2: điền chỗ trống (ch: khải, level: tb hoặc kho); lv 3: viết lại một câu (ch: khải, vs: câu, đúng là 1/1).
 create table if not exists public.kh_exams (
   id uuid primary key,
   user_id uuid not null references public.kh_users on delete cascade,
@@ -271,7 +271,7 @@ begin
       select (e->>'id')::uuid, p_id, (e->>'lv')::int, (e->>'ch')::int, (e->>'vs')::int, left(e->>'level', 10), (e->>'score')::int, (e->>'total')::int,
         now() - least(coalesce((e->>'ago')::bigint, 0), 31536000000) * interval '1 millisecond'
       from jsonb_array_elements(p_exams) e
-      where case when jsonb_typeof(e) = 'object' then coalesce(e->>'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and coalesce(e->>'lv', '') ~ '^[123]$'
+      where case when jsonb_typeof(e) = 'object' then coalesce(e->>'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and coalesce(e->>'lv', '') ~ '^[1-4]$'
         and coalesce(e->>'ch', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'vs', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'score', '') ~ '^[0-9]{1,5}$'
         and coalesce(e->>'total', '') ~ '^[0-9]{1,5}$' and coalesce(e->>'ago', '0') ~ '^[0-9]{1,15}$' else false end
       on conflict (id) do nothing;
@@ -282,7 +282,7 @@ begin
         (e->>'score')::int, (e->>'total')::int, now() - least(coalesce((e->>'ago')::bigint, 0), 31536000000) * interval '1 millisecond'
       from jsonb_array_elements(p_logs) e
       where case when jsonb_typeof(e) = 'object' then coalesce(e->>'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' and coalesce(e->>'k', '') in ('mo', 'xem', 'luyen', 'xong', 'dapan', 'lamlai')
-        and coalesce(e->>'lv', '1') ~ '^[123]$' and coalesce(e->>'ch', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'vs', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'part', '0') ~ '^[0-9]{1,2}$'
+        and coalesce(e->>'lv', '1') ~ '^[1-4]$' and coalesce(e->>'ch', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'vs', '0') ~ '^[0-9]{1,2}$' and coalesce(e->>'part', '0') ~ '^[0-9]{1,2}$'
         and coalesce(e->>'score', '0') ~ '^[0-9]{1,5}$' and coalesce(e->>'total', '0') ~ '^[0-9]{1,5}$' and coalesce(e->>'ago', '0') ~ '^[0-9]{1,15}$' else false end
       on conflict (id) do nothing;
   end if;

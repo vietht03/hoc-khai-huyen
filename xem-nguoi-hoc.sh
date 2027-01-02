@@ -17,7 +17,7 @@ elif [ "$1" = log ]; then
   join public.kh_users u on u.id = x.user_id where '$ten' = '' or lower(u.name) = lower('$ten') order by x.at desc limit 100"
 else
   sql="select u.name as ten, left(u.id::text, 4) as ma, to_char(u.seen_at $gio') as online_gan_nhat, l.lan as lan_luyen, l.de, l.tb, l.kho, to_char(l.cuoi $gio') as luyen_gan_nhat, u.exams as lan_thi,
-    u.l1 || '/22' as luyen_lv1, u.p1 || '/22' as thi_lv1, u.easy || '/22' as lv2_de, u.p2 || '/22' as lv2_tb, u.hard || '/22' as lv2_kho, u.p3 || '/405' as lv3
+    u.l1 || '/22' as luyen_lv1, u.p1 || '/22' as thi_lv1, u.easy || '/22' as lv2_de, u.p2 || '/22' as lv2_tb, u.hard || '/22' as lv2_kho, u.p3 || '/405' as lv3, coalesce(u.state->>'b4', '0') || '/100' as lv4
   from public.kh_users u left join lateral (select count(*) as lan, count(*) filter (where level = 'de') as de, count(*) filter (where level = 'tb') as tb, count(*) filter (where level = 'kho') as kho, max(at) as cuoi
     from public.kh_logs where user_id = u.id and kind = 'luyen') l on true order by u.seen_at desc"
 fi

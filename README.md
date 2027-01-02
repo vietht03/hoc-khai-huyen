@@ -6,6 +6,7 @@ Mở `index.html` bằng trình duyệt là chạy, không cần cài đặt. V�
 
 - `data.js`: 405 câu và tiêu đề 22 đoạn (sửa tiêu đề ở đây)
 - `app.js`: phần học, luyện, thi
+- `thi.js`: bài thi tốt nghiệp (lv4), 40 câu, 100 ý, đáp án và các đáp án sai của phần trắc nghiệm
 - `art.js`: tranh tượng trưng cho tiêu đề từng đoạn
 - `style.css`: giao diện
 - `dua-len-web.sh`: đưa bản mới lên web
