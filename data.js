@@ -1,6 +1,6 @@
-// Khải Huyền, bản 1925. t: tiêu đề đoạn (sửa ở đây nếu tổ dùng tiêu đề khác); h: [câu bắt đầu, tiêu đề mục]; v: các câu.
+// Khải Huyền, bản 1925. t: tiêu đề đoạn (sửa ở đây nếu tổ dùng tiêu đề khác); s: đoạn có hai tiêu đề (ngăn bằng " - ") thì ghi khoảng câu của từng tiêu đề; h: [câu bắt đầu, tiêu đề mục]; v: các câu.
 const BOOK = [
-{t:"TÓM TẮT VÀ KẾT LUẬN TOÀN ĐOẠN KHẢI HUYỀN - BẮT ĐẦU CÁC SỰ KIỆN KHẢI HUYỀN VÀ SỰ MẦU NHIỆM CỦA BẢY NGÔI SAO BẢY CHÂN ĐÈN VÀNG",
+{t:"TÓM TẮT VÀ KẾT LUẬN TOÀN ĐOẠN KHẢI HUYỀN - BẮT ĐẦU CÁC SỰ KIỆN KHẢI HUYỀN VÀ SỰ MẦU NHIỆM CỦA BẢY NGÔI SAO BẢY CHÂN ĐÈN VÀNG", s:["1-8", "9-20"],
  h:[[1, "Nguyên-nhân sách nầy"], [4, "Lời đạt cho bảy Hội-thánh xứ A-si"], [9, "Sự mặc-thị cho Giăng trong đảo Bát-mô"]],
  v:[
   "Sự mặc-thị của Đức Chúa Jêsus-Christ mà Đức Chúa Trời đã ban cho Ngài đặng đem tỏ ra cùng tôi-tớ Ngài những điều kíp phải xảy đến, thì Ngài đã sai thiên-sứ đến tỏ những điều đó cho Giăng, tôi-tớ Ngài,",

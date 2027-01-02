@@ -176,7 +176,8 @@ function sheet(title, html, acts = '', small = false) {
   e.querySelector('.x').onclick = e.shut; e.onkeydown = x => { if (x.key === 'Escape') e.shut(); };
   if (!small) pager(e.querySelector('.pg')); e.querySelector('.x').focus(); return e;
 }
-const head = i => `<span class="kh">KHẢI ${i + 1}:</span> ${BOOK[i].t}`; // tiêu đề kèm số đoạn
+const parts = i => { const { t, s } = BOOK[i]; return s ? t.split(' - ').map((x, k) => [`${i + 1}:${s[k]}`, x]) : [[i + 1, t]]; }; // [[số đoạn hay khoảng câu, tiêu đề]]
+const head = i => parts(i).map(([k, t]) => `<span class="kh">KHẢI ${k}:</span> ${t}`).join('<br>'); // tiêu đề kèm số đoạn
 const chBtn = () => `<button class="pick" id="bc"><span>${head(S.ch - 1)}</span>${ic('toi', 'down')}</button>`;
 const onCh = (info, fn) => $('#bc').onclick = () => { sheet('Chọn đoạn', chapters(S.ch, info)); onSeg('chs', fn); };
 const chapters = (cur, info) => `<div class="chs" id="chs">${BOOK.map((_, i) => { const [t, ok] = info(i + 1); return `<button data-v="${i + 1}" aria-label="Đoạn ${i + 1}, ${t}${ok ? ', đã xong' : ''}" class="${ok ? 'done' : ''}" aria-pressed="${cur === i + 1}">${i + 1}<small>${t}</small></button>`; }).join('')}</div>`;
@@ -367,7 +368,7 @@ function t1quiz() {
 }
 function t1exam() {
   S.d1 ||= { order: pool(), a: {} }; const d = S.d1, M = d.order.length; d.order.sort((a, b) => a - b); // luôn theo thứ tự đoạn, kể cả bài dở của bản cũ
-  $('#p').innerHTML = `<div class="pg exam"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt; dùng từ đồng nghĩa vẫn được tính. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'} Rời phần thi là phải làm lại từ đầu.</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><textarea id="t${i}" class="td" rows="1" enterkeyhint="next" aria-label="Tiêu đề đoạn ${i + 1}" ${noAuto}></textarea><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
+  $('#p').innerHTML = `<div class="pg exam"><p class="soft">Viết tiêu đề ${M} đoạn theo trí nhớ, đúng dấu tiếng Việt; dùng từ đồng nghĩa vẫn được tính. ${M < N ? 'Đây là thi thử; đúng đủ 22 mới đạt đợt 1.' : 'Đúng cả 22 là đạt đợt 1.'} Rời phần thi là phải làm lại từ đầu.</p>${S.e1 ? `<p class="fix">Bạn đã đạt đợt 1 ngày ${esc(S.e1)}.</p>` : ''}<ol class="list">${d.order.map(i => `<li><b class="n">${i + 1}</b><div><textarea id="t${i}" class="td" rows="1" enterkeyhint="next" aria-label="Tiêu đề đoạn ${i + 1}"${BOOK[i].s ? ` placeholder="Viết cả ${parts(i).map(p => p[0]).join(' và ')}"` : ''} ${noAuto}></textarea><div class="fix" id="f${i}"></div></div></li>`).join('')}</ol></div><button class="main" id="go">Chấm bài</button>`;
   // Ô cao dần theo chữ: dài quá thì xuống dòng. Enter sang ô kế, không chèn dòng mới (bàn phím điện thoại có khi chỉ báo qua input).
   const grow = e => { e.style.height = 'auto'; e.style.height = e.scrollHeight + e.offsetHeight - e.clientHeight + 'px'; }, next = i => $('#t' + d.order[d.order.indexOf(i) + 1])?.focus();
   d.order.forEach(i => { const e = $('#t' + i); e.value = d.a[i] || ''; noPaste(e);
@@ -377,7 +378,7 @@ function t1exam() {
   new ResizeObserver(([x]) => { if (x.contentRect.width !== w) { w = x.contentRect.width; fit(); } }).observe($('.pg')); // xoay máy thì đo lại
   const pg = pager($('.pg')); document.fonts?.ready.then(() => { fit(); pg.draw(); });
   $('#go').onclick = () => {
-    let n = 0; d.order.forEach(i => { const e = $('#t' + i), typed = e.value.normalize('NFC').replace(new RegExp(`^\\s*khải\\s*${i + 1}(?!\\d)\\s*[:.,-]?\\s*`, 'iu'), ''), ok = gist(typed) === gist(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (loose(typed) !== loose(BOOK[i].t)) $('#f' + i).textContent = (ok ? 'Đáp án gốc: ' : '') + BOOK[i].t; });
+    let n = 0; d.order.forEach(i => { const e = $('#t' + i), typed = e.value.normalize('NFC').replace(BOOK[i].s ? new RegExp(`(khải\\s*)?${i + 1}\\s*[:.]\\s*(${BOOK[i].s.join('|').replace(/-/g, '\\s*[-–]\\s*')})(?!\\d)\\s*[:.,-]?`, 'giu') : /$^/, ' ').replace(new RegExp(`^\\s*khải\\s*${i + 1}(?!\\d)\\s*[:.,-]?\\s*`, 'iu'), ''), ok = gist(typed) === gist(BOOK[i].t); n += ok; e.readOnly = true; e.classList.add(ok ? 'ok' : 'no'); if (loose(typed) !== loose(BOOK[i].t)) $('#f' + i).textContent = (ok ? 'Đáp án gốc: ' : '') + (BOOK[i].s ? parts(i).map(p => `Khải ${p[0]}: ${p[1]}`).join('. ') : BOOK[i].t); });
     S.best1 = Math.max(S.best1 || 0, n); S.d1 = null; $('.exam').classList.remove('exam'); if (n === N) S.e1 ||= today(); save(); logExam({ lv: 1, score: n, total: M }); locks(); place();
     pg.draw(); $('#go').textContent = 'Thi lại'; $('#go').onclick = titles;
     if (!finish()) { pop(`Đúng ${n} / ${M}`, `<p>${n < M ? 'Xem lại những ô đỏ, học thêm rồi thi lại nhé.' : M < N ? 'Giỏi lắm! Giờ thi đủ 22 tiêu đề nhé.' : 'Bạn đã qua đợt 1. Đợt 2 đã mở.'}</p>`, n === N ? '<a class="btn main" href="#dien-cho">Sang đợt 2</a>' : '<button class="main" id="xl">Xem lại bài</button>', n === M ? 'dau' : 'on'); if ($('#xl')) $('#xl').onclick = $('.sheet').shut; }
@@ -389,7 +390,7 @@ let opened = '';
 const TIP = { de: 'Kéo từ gợi ý vào chỗ trống', tb: 'Tự gõ 2 đến 3 từ còn thiếu', kho: 'Tự gõ cả cụm từ dài còn thiếu' };
 function intro(el, id, tip, go) {
   const c = S.ch; if (opened === id + c) return false;
-  el.innerHTML = `<div class="intro">${ART[c - 1]()}<div class="cap"><small>Đoạn ${c}, ${VS(c).length} câu</small><h2>${BOOK[c - 1].t}</h2><p class="soft">${tip}</p></div></div><button class="main" id="st1">Vào làm bài</button>`;
+  el.innerHTML = `<div class="intro">${ART[c - 1]()}<div class="cap"><small>Đoạn ${c}, ${VS(c).length} câu</small><h2>${BOOK[c - 1].s ? head(c - 1) : BOOK[c - 1].t}</h2><p class="soft">${tip}</p></div></div><button class="main" id="st1">Vào làm bài</button>`;
   $('#st1').onclick = () => { opened = id + c; go(); }; return true;
 }
 
